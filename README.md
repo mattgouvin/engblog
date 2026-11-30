@@ -7,6 +7,7 @@ CLI tool for discovering and filtering engineering blog articles from tech compa
 ```bash
 make install
 make run ARGS="--companies google meta --daysBack 7"
+bun run src/index.ts list-sources   # every slug, its type, and feed URL
 ```
 
 Add `--limit <n>` (or `-n <n>`) to return only the newest N articles, e.g. `make run ARGS="--daysBack 30 --limit 10"`.

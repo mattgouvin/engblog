@@ -3,6 +3,7 @@ import { mock, describe, test, expect } from "bun:test";
 mock.module("../../src/providers", () => ({
   providerRegistry: {
     google: {
+      url: "https://google.com/feed",
       fetch: () =>
         Promise.resolve([
           { title: "Google Tech Post", url: "https://google.com/1", publishedAt: "2026-03-05" },
@@ -11,6 +12,7 @@ mock.module("../../src/providers", () => ({
   },
   independentRegistry: {
     latentspace: {
+      url: "https://latentspace.com/feed",
       fetch: () =>
         Promise.resolve([
           { title: "AI in 2026 — Latent Space", url: "https://latentspace.com/1", publishedAt: "2026-03-05" },

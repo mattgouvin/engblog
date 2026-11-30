@@ -155,3 +155,40 @@ describe("--limit", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
+
+describe("list-sources", () => {
+  const sourcesArgv = (...rest: string[]) => ["bun", "engblog", "list-sources", ...rest];
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+  let logSpy: Mock<typeof console.log>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+    logSpy = spyOn(console, "log").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+    logSpy.mockRestore();
+  });
+
+  test("parses with no arguments", () => {
+    expect(parseCliArgs(sourcesArgv()).command).toBe("list-sources");
+  });
+
+  test("--help prints list-sources usage and exits 0", () => {
+    expect(() => parseCliArgs(sourcesArgv("--help"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(0);
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining("Usage: engblog list-sources"));
+  });
+
+  test("rejects list-articles flags", () => {
+    expect(() => parseCliArgs(sourcesArgv("--companies", "google"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("takes no arguments"));
+  });
+});
