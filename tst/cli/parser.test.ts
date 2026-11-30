@@ -95,3 +95,23 @@ describe("--sources flag", () => {
     expect(result.flags.includeFilters).toEqual([ContentFilterIdentifier.AI]);
   });
 });
+
+describe("--start and --end", () => {
+  test("date-only values cover the whole UTC day", () => {
+    const result = parseCliArgs(argv("--start", "2025-01-15", "--end", "2025-01-15"));
+    expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
+    expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T23:59:59.999Z");
+  });
+
+  test("full datetimes are used as given", () => {
+    const result = parseCliArgs(argv("--start", "2025-01-15T08:30:00Z", "--end", "2025-01-15T12:00:00Z"));
+    expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T08:30:00.000Z");
+    expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T12:00:00.000Z");
+  });
+
+  test("short flags -s and -e work", () => {
+    const result = parseCliArgs(argv("-s", "2025-01-15", "-e", "2025-01-16"));
+    expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
+    expect(result.flags.endDate?.toISOString()).toBe("2025-01-16T23:59:59.999Z");
+  });
+});

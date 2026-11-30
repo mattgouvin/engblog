@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 import type { ArticleData } from "../types";
 import type { DataProvider } from "./provider";
-import { BaseProvider, USER_AGENT } from "./base-provider";
+import { BaseProvider, FETCH_TIMEOUT_MS, USER_AGENT } from "./base-provider";
 
 const URL = "https://asana.com/inside-asana/engineering-spotlight";
 const DATE_PATTERN = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
@@ -10,7 +10,10 @@ const DATE_PATTERN = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
 // element holding the card's title (h5) and "Author · Month D, YYYY" byline.
 export class AsanaProvider extends BaseProvider implements DataProvider {
   async fetch(): Promise<ArticleData[]> {
-    const res = await fetch(URL, { headers: { "User-Agent": USER_AGENT, Accept: "text/html" } });
+    const res = await fetch(URL, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${URL}`);
     const root = parse(await res.text());
 

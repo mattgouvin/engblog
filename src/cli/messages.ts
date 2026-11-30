@@ -6,13 +6,13 @@ export const ERROR_MESSAGES = {
   companiesRequired: "--companies requires at least one company name",
   unknownCompanies: (invalid: string[]) => `Unknown companies: ${invalid.join(", ")}`,
   daysBackInvalid: "--daysBack must be a positive integer",
-  startDateInvalid: "--startDate must be a valid date (e.g., 2025-01-15 or 2025-01-15T00:00:00Z)",
-  endDateInvalid: "--endDate must be a valid date (e.g., 2025-01-15 or 2025-01-15T00:00:00Z)",
+  startInvalid: "--start must be a valid date (e.g., 2025-01-15 or 2025-01-15T00:00:00Z)",
+  endInvalid: "--end must be a valid date (e.g., 2025-01-15 or 2025-01-15T00:00:00Z)",
   includeInvalid: (validFilters: ContentFilterIdentifier[]) => `--include must be one of: ${validFilters.join(", ")}`,
   excludeInvalid: (validFilters: ContentFilterIdentifier[]) => `--exclude must be one of: ${validFilters.join(", ")}`,
   filterOverlap: (overlapping: ContentFilterIdentifier[]) => `Cannot use the same filter in both --include and --exclude: ${overlapping.join(", ")}`,
-  daysBackMutuallyExclusive: "--daysBack cannot be used together with --startDate or --endDate",
-  dateRangeIncomplete: "Both --startDate and --endDate must be provided together",
+  daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
+  dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
@@ -27,13 +27,15 @@ Commands:
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --startDate|-s <date> --endDate|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
-  --daysBack, -d     Only return articles from last N days (mutually exclusive with --startDate/--endDate)
-  --startDate, -s    Start date (inclusive) in YYYY-MM-DD format (mutually exclusive with --daysBack)
-  --endDate, -e      End date (inclusive) in YYYY-MM-DD format (mutually exclusive with --daysBack)
+  --daysBack, -d     Only return articles from last N days (mutually exclusive with --start/--end)
+  --start, -s        Start (inclusive): YYYY-MM-DD for the start of that UTC day, or a full datetime
+                     (mutually exclusive with --daysBack)
+  --end, -e          End (inclusive): YYYY-MM-DD for the end of that UTC day, or a full datetime
+                     (mutually exclusive with --daysBack)
   --include, -i      Include only articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
   --exclude, -x      Exclude articles matching filter (can be used multiple times)

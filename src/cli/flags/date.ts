@@ -21,6 +21,10 @@ export class DaysBackFlag implements FlagProcessor<{ startDate: Date; endDate: D
   }
 }
 
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Parses a date or datetime. A date-only value (YYYY-MM-DD) resolves to the start of that UTC day. */
 export class DateFlag implements FlagProcessor<Date> {
   constructor(private errorMessage: string) {}
 
@@ -37,5 +41,16 @@ export class DateFlag implements FlagProcessor<Date> {
       value: date,
       nextIndex: index + 2,
     };
+  }
+}
+
+/** Resolves a date-only value (YYYY-MM-DD) to the last millisecond of that UTC day. */
+export class EndDateFlag extends DateFlag {
+  override parse(args: string[], index: number): FlagProcessorResult<Date> {
+    const result = super.parse(args, index);
+    if (DATE_ONLY_PATTERN.test(args[index + 1] ?? "")) {
+      result.value.setTime(result.value.getTime() + MS_PER_DAY - 1);
+    }
+    return result;
   }
 }

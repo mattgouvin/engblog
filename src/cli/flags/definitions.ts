@@ -10,8 +10,8 @@ export class CliFlag {
 
   static readonly Companies = new CliFlag("--companies", "-c");
   static readonly DaysBack = new CliFlag("--daysBack", "-d");
-  static readonly StartDate = new CliFlag("--startDate", "-s");
-  static readonly EndDate = new CliFlag("--endDate", "-e");
+  static readonly Start = new CliFlag("--start", "-s");
+  static readonly End = new CliFlag("--end", "-e");
   static readonly Include = new CliFlag("--include", "-i");
   static readonly Exclude = new CliFlag("--exclude", "-x");
   static readonly Help = new CliFlag("--help", "-h");

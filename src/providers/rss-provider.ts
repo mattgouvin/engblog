@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import type { ArticleData } from "../types";
 import type { DataProvider } from "./provider";
-import { BaseProvider, USER_AGENT } from "./base-provider";
+import { BaseProvider, FETCH_TIMEOUT_MS, USER_AGENT } from "./base-provider";
 
 const RSS_HEADERS = {
   "User-Agent": USER_AGENT,
@@ -65,9 +65,7 @@ export class RssProvider extends BaseProvider implements DataProvider {
   async fetch(): Promise<ArticleData[]> {
     const res = await fetch(this.url, {
       headers: RSS_HEADERS,
-      tls: {
-        rejectUnauthorized: false,
-      }
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${this.url}`);
     const xml = await res.text();
