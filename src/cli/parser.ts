@@ -11,6 +11,7 @@ import { DaysBackFlag, DateFlag, EndDateFlag } from "./flags/date";
 import { FilterFlag } from "./flags/filter";
 import { SearchFlag } from "./flags/search";
 import { LimitFlag } from "./flags/limit";
+import { Shell, VALID_SHELLS } from "./completions";
 
 export function parseCliArgs(argv: string[]): ParsedArgs {
   const args = argv.slice(2);
@@ -32,6 +33,10 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
 
   if (command === CliCommand.Open) {
     return { command, index: parseOpenIndex(args.slice(1)) };
+  }
+
+  if (command === CliCommand.Completions) {
+    return { command, shell: parseShell(args.slice(1)) };
   }
 
   const flags = parseFlags(args.slice(1), command);
@@ -72,6 +77,19 @@ function parseListSourcesFlags(args: string[]): void {
     console.error(ERROR_MESSAGES.unexpectedArgs(CliCommand.ListSources, args));
     process.exit(1);
   }
+}
+
+function parseShell(args: string[]): Shell {
+  const [shell, ...rest] = args;
+  if (shell !== undefined && CliFlag.Help.isFlag(shell)) {
+    console.log(HELP_MESSAGES.completions);
+    process.exit(0);
+  }
+  if (!VALID_SHELLS.includes(shell as Shell) || rest.length > 0) {
+    console.error(ERROR_MESSAGES.shellInvalid(VALID_SHELLS));
+    process.exit(1);
+  }
+  return shell as Shell;
 }
 
 function parseFlags(args: string[], command: string): ParsedFlags {

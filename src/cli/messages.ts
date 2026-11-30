@@ -3,6 +3,7 @@ import type { ContentFilterIdentifier } from "../constants/filters";
 
 export const ERROR_MESSAGES = {
   unknownCommand: (cmd: string) => `Unknown command: ${cmd}`,
+  shellInvalid: (validShells: string[]) => `completions requires a shell: ${validShells.join(", ")}`,
   companiesRequired: "--companies requires at least one company name",
   unknownCompanies: (invalid: string[]) => `Unknown companies: ${invalid.join(", ")}`,
   daysBackInvalid: "--daysBack must be a positive integer",
@@ -36,6 +37,7 @@ Commands:
   export-opml      Print every source's feed as OPML for import into a feed reader
   list-sources     List every source slug, its type, and feed URL
   open <n>         Open article n from the last list-articles result in the browser
+  completions      Print a shell completion script (bash, zsh, fish)
 
 Global options:
   --help, -h       Show help`,
@@ -73,4 +75,12 @@ Asana has no feed, so its URL is the page it scrapes.`,
   open: `Usage: engblog open <n>
 
   Opens article n (1-based) from the last list-articles result in the default browser.`,
+
+  completions: `Usage: engblog completions <bash|zsh|fish>
+
+Print a completion script for engblog.
+
+  bash    Add to ~/.bashrc:  source <(engblog completions bash)
+  zsh     Add to ~/.zshrc:   source <(engblog completions zsh)
+  fish    Run once:          engblog completions fish > ~/.config/fish/completions/engblog.fish`,
 } as const;

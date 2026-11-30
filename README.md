@@ -28,6 +28,26 @@ bun run src/index.ts open 3
 
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
+## Shell completions
+
+Load completions from your shell configuration:
+
+```bash
+# Bash: ~/.bashrc
+source <(engblog completions bash)
+
+# Zsh: ~/.zshrc
+source <(engblog completions zsh)
+```
+
+Install Fish completions once:
+
+```fish
+engblog completions fish > ~/.config/fish/completions/engblog.fish
+```
+
+Completions cover commands, flags, company slugs, source types, content filters, and shell names.
+
 
 ## Sources
 

@@ -3,4 +3,5 @@ export enum CliCommand {
   ExportOpml = "export-opml",
   ListSources = "list-sources",
   Open = "open",
+  Completions = "completions",
 }

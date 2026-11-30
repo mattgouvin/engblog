@@ -5,6 +5,7 @@ import { ContentFilterIdentifier } from "../../src/constants/filters";
 import { SourceType } from "../../src/constants/sources";
 import { Company } from "../../src/types";
 import { CliCommand } from "../../src/constants/commands";
+import { Shell } from "../../src/cli/completions";
 
 // argv structure: [node, script, command, ...flags]
 const argv = (...flags: string[]) => ["bun", "engblog", "list-articles", ...flags];
@@ -277,5 +278,37 @@ describe("open command", () => {
   test("open with extra arguments exits 1", () => {
     expect(() => parseCliArgs(openArgv("1", "2"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
+describe("completions command", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  for (const shell of Object.values(Shell)) {
+    test(`accepts ${shell}`, () => {
+      const result = parseCliArgs(["bun", "engblog", CliCommand.Completions, shell]);
+
+      expect(result.command).toBe(CliCommand.Completions);
+      expect("shell" in result && result.shell).toBe(shell);
+    });
+  }
+
+  test("requires one supported shell", () => {
+    expect(() => parseCliArgs(["bun", "engblog", CliCommand.Completions, "powershell"])).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("bash, zsh, fish"));
   });
 });

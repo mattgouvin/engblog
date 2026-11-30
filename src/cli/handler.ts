@@ -9,6 +9,7 @@ import type { OpmlFeed } from "../export";
 import { loadLastList, saveLastList } from "../dao/last-list";
 import { openInBrowser } from "./opener";
 import { ERROR_MESSAGES } from "./messages";
+import { generateCompletion, type Shell } from "./completions";
 
 const articleRepository = new ProviderArticleRepository();
 
@@ -78,4 +79,8 @@ export async function openArticle(index: number): Promise<void> {
     process.exit(1);
   }
   console.log(`Opened ${article.title}: ${article.url}`);
+}
+
+export function printCompletion(shell: Shell): void {
+  process.stdout.write(generateCompletion(shell));
 }
