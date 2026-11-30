@@ -6,6 +6,7 @@ import { SourceType } from "../../src/constants/sources";
 import { Company } from "../../src/types";
 import { CliCommand } from "../../src/constants/commands";
 import { Shell } from "../../src/cli/completions";
+import { OutputFormat } from "../../src/constants/formats";
 
 // argv structure: [node, script, command, ...flags]
 const argv = (...flags: string[]) => ["bun", "engblog", "list-articles", ...flags];
@@ -121,6 +122,46 @@ describe("--start and --end", () => {
     const result = parseList(argv("-s", "2025-01-15", "-e", "2025-01-16"));
     expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
     expect(result.flags.endDate?.toISOString()).toBe("2025-01-16T23:59:59.999Z");
+  });
+});
+
+describe("--format", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  test("defaults to table", () => {
+    expect(parseList(argv()).flags.format).toBe(OutputFormat.Table);
+  });
+
+  test.each(Object.values(OutputFormat))("--format %s parses", (format) => {
+    expect(parseList(argv("--format", format)).flags.format).toBe(format);
+  });
+
+  test("short flag -f works", () => {
+    expect(parseList(argv("-f", "csv")).flags.format).toBe(OutputFormat.Csv);
+  });
+
+  test("unknown format exits 1 and lists valid values", () => {
+    expect(() => parseList(argv("--format", "xml"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith("--format must be one of: table, markdown, json, csv");
+  });
+
+  test("missing value exits 1", () => {
+    expect(() => parseList(argv("--format"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
 

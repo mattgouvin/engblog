@@ -12,6 +12,8 @@ import { FilterFlag } from "./flags/filter";
 import { SearchFlag } from "./flags/search";
 import { LimitFlag } from "./flags/limit";
 import { Shell, VALID_SHELLS } from "./completions";
+import { FormatFlag } from "./flags/format";
+import { DEFAULT_FORMAT, type OutputFormat } from "../constants/formats";
 
 export function parseCliArgs(argv: string[]): ParsedArgs {
   const args = argv.slice(2);
@@ -101,6 +103,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const excludeProcessor = new FilterFlag(ERROR_MESSAGES.excludeInvalid);
   const searchProcessor = new SearchFlag();
   const limitProcessor = new LimitFlag();
+  const formatProcessor = new FormatFlag();
 
   let companies: Company[] = ALL_COMPANIES;
   let daysBack: { startDate: Date; endDate: Date } | undefined;
@@ -111,6 +114,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   let sources: SourceType[] | undefined;
   let search: string | undefined;
   let limit: number | undefined;
+  let format: OutputFormat = DEFAULT_FORMAT;
 
   let i = 0;
   while (i < args.length) {
@@ -147,6 +151,10 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     } else if (CliFlag.Limit.isFlag(arg)) {
       const result = limitProcessor.parse(args, i);
       limit = result.value;
+      i = result.nextIndex;
+    } else if (CliFlag.Format.isFlag(arg)) {
+      const result = formatProcessor.parse(args, i);
+      format = result.value;
       i = result.nextIndex;
     } else if (CliFlag.Sources.isFlag(arg)) {
       const values: SourceType[] = [];
@@ -208,6 +216,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     sources,
     search,
     limit,
+    format,
   };
 }
 

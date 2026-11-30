@@ -3,6 +3,7 @@ import { CliCommand } from "../constants/commands";
 import { VALID_FILTERS } from "../constants/filters";
 import { SourceType } from "../constants/sources";
 import { CliFlag } from "./flags/definitions";
+import { VALID_FORMATS } from "../constants/formats";
 
 export enum Shell {
   Bash = "bash",
@@ -48,6 +49,7 @@ export const LIST_ARTICLES_FLAGS: FlagSpec[] = [
   { flag: CliFlag.Exclude, description: "Exclude articles matching filter", values: VALID_FILTERS },
   { flag: CliFlag.Search, description: "Match article titles", values: { hint: "search text" } },
   { flag: CliFlag.Limit, description: "Maximum article count", values: { hint: "positive integer" } },
+  { flag: CliFlag.Format, description: "Output format", values: VALID_FORMATS },
   { flag: CliFlag.Sources, description: "Source types (default: both)", values: Object.values(SourceType), multiple: true },
   { flag: CliFlag.Help, description: "Show help" },
 ];

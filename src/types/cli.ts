@@ -3,6 +3,7 @@ import type { ContentFilterIdentifier } from "../constants/filters";
 import type { SourceType } from "../constants/sources";
 import type { CliCommand } from "../constants/commands";
 import type { Shell } from "../cli/completions";
+import type { OutputFormat } from "../constants/formats";
 
 export type ParsedArgs =
   | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources; flags: ParsedFlags }
@@ -19,6 +20,7 @@ export interface ParsedFlags {
   /** Case-insensitive substring to match against article titles */
   search?: string;
   limit?: number;
+  format: OutputFormat;
 }
 
 export interface FlagProcessor<T> {
