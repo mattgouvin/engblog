@@ -1,4 +1,5 @@
 import type { ParsedFlags } from "../types/cli";
+import type { SourceInfo, SourceKind } from "../types";
 import { ProviderArticleRepository } from "../dao";
 import { providerRegistry, independentRegistry, ALL_INDEPENDENT_SOURCES } from "../providers";
 import type { DataProvider } from "../providers";
@@ -36,4 +37,22 @@ export function exportOpml(flags: ParsedFlags): void {
 
   if (skipped.length > 0) console.error(ERROR_MESSAGES.noFeed(skipped));
   process.stdout.write(buildOpml(groups));
+}
+
+function toSourceInfo(registry: Record<string, DataProvider>, type: SourceKind): SourceInfo[] {
+  return Object.entries(registry)
+    .map(([slug, provider]) => ({ slug, type, url: provider.url }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+/** Companies first, then independent sources, each sorted by slug */
+export function getSources(): SourceInfo[] {
+  return [
+    ...toSourceInfo(providerRegistry, "company"),
+    ...toSourceInfo(independentRegistry, "independent"),
+  ];
+}
+
+export function listSources(): void {
+  console.log(JSON.stringify(getSources(), null, 2));
 }

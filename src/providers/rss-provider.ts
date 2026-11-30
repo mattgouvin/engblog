@@ -58,7 +58,7 @@ function extractLink(item: Record<string, unknown>): string | null {
 }
 
 export class RssProvider extends BaseProvider implements DataProvider {
-  constructor(private url: string) {
+  constructor(readonly url: string) {
     super();
   }
 

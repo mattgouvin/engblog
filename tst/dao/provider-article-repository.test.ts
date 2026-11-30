@@ -3,6 +3,7 @@ import { mock, describe, test, expect } from "bun:test";
 mock.module("../../src/providers", () => ({
   providerRegistry: {
     google: {
+      url: "https://google.com/feed",
       fetch: () =>
         Promise.resolve([
           { title: "Google Tech Post", url: "https://google.com/1", publishedAt: "2026-03-05" },
@@ -11,6 +12,7 @@ mock.module("../../src/providers", () => ({
   },
   independentRegistry: {
     latentspace: {
+      url: "https://latentspace.com/feed",
       fetch: () =>
         Promise.resolve([
           { title: "AI in 2026 — Latent Space", url: "https://latentspace.com/1", publishedAt: "2026-03-05" },
@@ -90,5 +92,49 @@ describe("ProviderArticleRepository sources filtering", () => {
     expect(articles.every((a) => a.sourceType === "independent")).toBe(true);
     expect(articles.every((a) => /\bai\b/i.test(a.title))).toBe(true);
     expect(articles.every((a) => a.publishedAt! >= "2026-03-02")).toBe(true);
+  });
+});
+
+describe("ProviderArticleRepository search", () => {
+  test("matches titles case-insensitively", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "LATENT space" });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/1"]);
+  });
+
+  test("matches substrings within words", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "match" });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/2"]);
+  });
+
+  test("returns nothing when no title matches", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "kubernetes" });
+    expect(articles).toEqual([]);
+  });
+
+  test("combines with include filters", async () => {
+    const articles = await repo.list({
+      ...BASE_FILTERS,
+      search: "old",
+      includeFilters: [ContentFilterIdentifier.AI],
+    });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/3"]);
+  });
+});
+
+describe("ProviderArticleRepository limit", () => {
+  test("no limit returns every matching article", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS });
+    expect(articles).toHaveLength(4);
+  });
+
+  test("limit caps the result count after sorting newest first", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, limit: 3 });
+    expect(articles).toHaveLength(3);
+    expect(articles.every((a) => a.publishedAt === "2026-03-05")).toBe(true);
+  });
+
+  test("limit larger than the result count returns every article", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, limit: 100 });
+    expect(articles).toHaveLength(4);
   });
 });

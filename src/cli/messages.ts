@@ -11,11 +11,14 @@ export const ERROR_MESSAGES = {
   includeInvalid: (validFilters: ContentFilterIdentifier[]) => `--include must be one of: ${validFilters.join(", ")}`,
   excludeInvalid: (validFilters: ContentFilterIdentifier[]) => `--exclude must be one of: ${validFilters.join(", ")}`,
   filterOverlap: (overlapping: ContentFilterIdentifier[]) => `Cannot use the same filter in both --include and --exclude: ${overlapping.join(", ")}`,
+  limitInvalid: "--limit must be a positive integer",
   daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
   dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
+  unexpectedArgs: (cmd: string, args: string[]) => `${cmd} takes no arguments: ${args.join(" ")}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
   noFeed: (sources: string[]) => `Skipped sources without a feed: ${sources.join(", ")}`,
+  searchRequired: "--search requires non-empty text",
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
 } as const;
 
@@ -25,11 +28,12 @@ export const HELP_MESSAGES = {
 Commands:
   list-articles    List articles from engineering blogs
   export-opml      Print every source's feed as OPML for import into a feed reader
+  list-sources     List every source slug, its type, and feed URL
 
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--search <text>] [--limit|-n <n>]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
@@ -42,7 +46,9 @@ Global options:
                      Valid: ${validFilters.join(", ")}
   --exclude, -x      Exclude articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
-  --sources          Source types to include: companies, independent (default: both)`,
+  --sources          Source types to include: companies, independent (default: both)
+  --search           Only return articles whose title contains <text> (case-insensitive)
+  --limit, -n        Return at most N articles, newest first`,
 
   exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
 
@@ -51,4 +57,9 @@ Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a n
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
   --sources          Source types to include: companies, independent (default: both)`,
+
+  listSources: `Usage: engblog list-sources
+
+Print every source as JSON: slug, type (company or independent), and the feed URL it fetches.
+Asana has no feed, so its URL is the page it scrapes.`,
 } as const;

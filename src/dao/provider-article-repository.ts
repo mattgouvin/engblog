@@ -10,7 +10,8 @@ export class ProviderArticleRepository implements ArticleRepository {
   async list(filters: ArticleListFilters): Promise<Article[]> {
     const articles = await this.fetchArticles(filters.companies, filters.sources);
     const filtered = this.filterArticles(articles, filters);
-    return this.sortArticles(filtered);
+    const sorted = this.sortArticles(filtered);
+    return filters.limit === undefined ? sorted : sorted.slice(0, filters.limit);
   }
 
   private async fetchArticles(companies: Company[], sources?: SourceType[]): Promise<Article[]> {
@@ -73,6 +74,7 @@ export class ProviderArticleRepository implements ArticleRepository {
 
     filtered = this.applyIncludeFilters(filtered, filters.includeFilters);
     filtered = this.applyExcludeFilters(filtered, filters.excludeFilters);
+    filtered = this.applySearch(filtered, filters.search);
 
     return filtered;
   }
@@ -93,6 +95,12 @@ export class ProviderArticleRepository implements ArticleRepository {
     if (filters.length === 0) return articles;
     const impls = filters.map((f) => filterRegistry[f]).filter(Boolean);
     return articles.filter((article) => !impls.some((f) => f.matches(article)));
+  }
+
+  private applySearch(articles: Article[], search?: string): Article[] {
+    if (!search) return articles;
+    const needle = search.toLowerCase();
+    return articles.filter((article) => article.title.toLowerCase().includes(needle));
   }
 
   private sortArticles(articles: Article[]): Article[] {
