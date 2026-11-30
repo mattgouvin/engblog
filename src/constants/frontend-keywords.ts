@@ -1,0 +1,22 @@
+// Frontend and web UI keywords for filtering (singular forms only)
+export const FRONTEND_KEYWORDS = [
+  "frontend",
+  "front-end",
+  "front end",
+  "css",
+  "html",
+  "javascript",
+  "typescript",
+  "react",
+  "vue",
+  "angular",
+  "svelte",
+  "next.js",
+  "web performance",
+  "browser",
+  "ui",
+  "ux",
+  "accessibility",
+  "design system",
+  "web component",
+] as const;
