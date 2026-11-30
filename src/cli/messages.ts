@@ -40,5 +40,7 @@ Global options:
                      Valid: ${validFilters.join(", ")}
   --exclude, -x      Exclude articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
-  --sources          Source types to include: companies, independent (default: both)`,
+  --sources          Source types to include: companies, independent (default: both)
+  --unseen, -u       Only return articles not listed by a previous run
+                     (read state: $XDG_CONFIG_HOME/engblog or ~/.config/engblog)`,
 } as const;

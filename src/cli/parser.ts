@@ -44,6 +44,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const includeFilters: ContentFilterIdentifier[] = [];
   const excludeFilters: ContentFilterIdentifier[] = [];
   let sources: SourceType[] | undefined;
+  let unseen = false;
 
   let i = 0;
   while (i < args.length) {
@@ -91,6 +92,9 @@ function parseFlags(args: string[], command: string): ParsedFlags {
       }
       sources = values;
       i = j;
+    } else if (CliFlag.Unseen.isFlag(arg)) {
+      unseen = true;
+      i++;
     } else if (CliFlag.Help.isFlag(arg)) {
       if (command === CliCommand.ListArticles) {
         console.log(HELP_MESSAGES.listArticles(ALL_COMPANIES, VALID_FILTERS));
@@ -129,6 +133,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     includeFilters,
     excludeFilters,
     sources,
+    unseen,
   };
 }
 

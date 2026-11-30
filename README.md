@@ -12,6 +12,10 @@ make run ARGS="--companies google meta --daysBack 7"
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
 
+## Read state
+
+Each `list-articles` run records the listed URLs and the run time in `$XDG_CONFIG_HOME/engblog/state.json`, or `~/.config/engblog/state.json` when `XDG_CONFIG_HOME` is unset. Pass `--unseen` (`-u`) to list only posts no earlier run has listed. Delete the file to reset.
+
 ## Sources
 
 Most providers read each company's official RSS or Atom feed. Asana has no working feed, so its provider fetches the engineering-spotlight page and parses the article cards from the HTML.

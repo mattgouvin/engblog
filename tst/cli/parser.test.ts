@@ -115,3 +115,19 @@ describe("--start and --end", () => {
     expect(result.flags.endDate?.toISOString()).toBe("2025-01-16T23:59:59.999Z");
   });
 });
+
+describe("--unseen flag", () => {
+  test("defaults to false", () => {
+    expect(parseCliArgs(argv()).flags.unseen).toBe(false);
+  });
+
+  test("--unseen sets unseen: true", () => {
+    expect(parseCliArgs(argv("--unseen")).flags.unseen).toBe(true);
+  });
+
+  test("-u sets unseen: true alongside other flags", () => {
+    const result = parseCliArgs(argv("-u", "--companies", "google"));
+    expect(result.flags.unseen).toBe(true);
+    expect(result.flags.companies).toEqual([Company.Google]);
+  });
+});

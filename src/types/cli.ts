@@ -14,6 +14,8 @@ export interface ParsedFlags {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  /** Only return articles not shown by a previous run */
+  unseen: boolean;
 }
 
 export interface FlagProcessor<T> {
