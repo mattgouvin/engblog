@@ -157,3 +157,43 @@ describe("--search", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
+
+describe("--limit", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  test("omitting --limit returns limit: undefined", () => {
+    expect(parseCliArgs(argv()).flags.limit).toBeUndefined();
+  });
+
+  test("--limit 5 sets limit: 5", () => {
+    expect(parseCliArgs(argv("--limit", "5")).flags.limit).toBe(5);
+  });
+
+  test("short flag -n works", () => {
+    expect(parseCliArgs(argv("-n", "3")).flags.limit).toBe(3);
+  });
+
+  test.each(["0", "-1", "abc", "2.5", "5abc"])("--limit %s exits 1", (value) => {
+    expect(() => parseCliArgs(argv("--limit", value))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("--limit must be a positive integer"));
+  });
+
+  test("--limit with no value exits 1", () => {
+    expect(() => parseCliArgs(argv("--limit"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});

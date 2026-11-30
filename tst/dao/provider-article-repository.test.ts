@@ -118,3 +118,21 @@ describe("ProviderArticleRepository search", () => {
     expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/3"]);
   });
 });
+
+describe("ProviderArticleRepository limit", () => {
+  test("no limit returns every matching article", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS });
+    expect(articles).toHaveLength(4);
+  });
+
+  test("limit caps the result count after sorting newest first", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, limit: 3 });
+    expect(articles).toHaveLength(3);
+    expect(articles.every((a) => a.publishedAt === "2026-03-05")).toBe(true);
+  });
+
+  test("limit larger than the result count returns every article", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, limit: 100 });
+    expect(articles).toHaveLength(4);
+  });
+});

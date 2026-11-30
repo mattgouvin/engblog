@@ -16,6 +16,7 @@ export interface ParsedFlags {
   sources?: SourceType[];
   /** Case-insensitive substring to match against article titles */
   search?: string;
+  limit?: number;
 }
 
 export interface FlagProcessor<T> {
