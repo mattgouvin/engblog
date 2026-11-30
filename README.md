@@ -9,6 +9,14 @@ make install
 make run ARGS="--companies google meta --daysBack 7"
 ```
 
+Export every source as OPML to subscribe in a feed reader:
+
+```bash
+bun run src/index.ts export-opml > engblog.opml
+```
+
+Asana has no feed, so the export skips it.
+
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
 

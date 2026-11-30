@@ -5,4 +5,6 @@ import type { ArticleData } from "../types";
  */
 export interface DataProvider {
   fetch(): Promise<ArticleData[]>;
+  /** RSS or Atom feed URL a feed reader can subscribe to. Undefined for providers that scrape HTML. */
+  readonly feedUrl?: string;
 }

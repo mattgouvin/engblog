@@ -15,6 +15,7 @@ export const ERROR_MESSAGES = {
   dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
+  noFeed: (sources: string[]) => `Skipped sources without a feed: ${sources.join(", ")}`,
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
 } as const;
 
@@ -23,6 +24,7 @@ export const HELP_MESSAGES = {
 
 Commands:
   list-articles    List articles from engineering blogs
+  export-opml      Print every source's feed as OPML for import into a feed reader
 
 Global options:
   --help, -h       Show help`,
@@ -40,5 +42,13 @@ Global options:
                      Valid: ${validFilters.join(", ")}
   --exclude, -x      Exclude articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
+  --sources          Source types to include: companies, independent (default: both)`,
+
+  exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
+
+Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a note on stderr.
+
+  --companies, -c    Space-separated list of company slugs (default: all)
+                     Valid: ${validCompanies.join(", ")}
   --sources          Source types to include: companies, independent (default: both)`,
 } as const;
