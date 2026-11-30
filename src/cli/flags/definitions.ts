@@ -17,4 +17,5 @@ export class CliFlag {
   static readonly Limit = new CliFlag("--limit", "-n");
   static readonly Help = new CliFlag("--help", "-h");
   static readonly Sources = new CliFlag("--sources");
+  static readonly Search = new CliFlag("--search");
 }

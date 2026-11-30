@@ -93,6 +93,32 @@ describe("ProviderArticleRepository sources filtering", () => {
   });
 });
 
+describe("ProviderArticleRepository search", () => {
+  test("matches titles case-insensitively", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "LATENT space" });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/1"]);
+  });
+
+  test("matches substrings within words", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "match" });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/2"]);
+  });
+
+  test("returns nothing when no title matches", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, search: "kubernetes" });
+    expect(articles).toEqual([]);
+  });
+
+  test("combines with include filters", async () => {
+    const articles = await repo.list({
+      ...BASE_FILTERS,
+      search: "old",
+      includeFilters: [ContentFilterIdentifier.AI],
+    });
+    expect(articles.map((a) => a.url)).toEqual(["https://latentspace.com/3"]);
+  });
+});
+
 describe("ProviderArticleRepository limit", () => {
   test("no limit returns every matching article", async () => {
     const articles = await repo.list({ ...BASE_FILTERS });

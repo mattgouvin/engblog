@@ -16,6 +16,7 @@ export const ERROR_MESSAGES = {
   dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
+  searchRequired: "--search requires non-empty text",
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
 } as const;
 
@@ -28,7 +29,7 @@ Commands:
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--limit|-n <n>]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--search <text>] [--limit|-n <n>]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
@@ -42,5 +43,6 @@ Global options:
   --exclude, -x      Exclude articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
   --sources          Source types to include: companies, independent (default: both)
+  --search           Only return articles whose title contains <text> (case-insensitive)
   --limit, -n        Return at most N articles, newest first`,
 } as const;

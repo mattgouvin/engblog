@@ -116,6 +116,48 @@ describe("--start and --end", () => {
   });
 });
 
+describe("--search", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  test("omitting --search returns search: undefined", () => {
+    expect(parseCliArgs(argv()).flags.search).toBeUndefined();
+  });
+
+  test("--search takes the next argument, trimmed", () => {
+    expect(parseCliArgs(argv("--search", "  Rate Limiting ")).flags.search).toBe("Rate Limiting");
+  });
+
+  test("--search combines with other flags", () => {
+    const result = parseCliArgs(argv("--search", "kafka", "--include", "ai"));
+    expect(result.flags.search).toBe("kafka");
+    expect(result.flags.includeFilters).toEqual([ContentFilterIdentifier.AI]);
+  });
+
+  test("--search with no value exits 1", () => {
+    expect(() => parseCliArgs(argv("--search"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("--search"));
+  });
+
+  test("--search with blank value exits 1", () => {
+    expect(() => parseCliArgs(argv("--search", "   "))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 describe("--limit", () => {
   let exitSpy: Mock<typeof process.exit>;
   let errorSpy: Mock<typeof console.error>;
