@@ -15,6 +15,7 @@ export const ERROR_MESSAGES = {
   daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
   dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
+  unexpectedArgs: (cmd: string, args: string[]) => `${cmd} takes no arguments: ${args.join(" ")}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
   searchRequired: "--search requires non-empty text",
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
@@ -25,6 +26,7 @@ export const HELP_MESSAGES = {
 
 Commands:
   list-articles    List articles from engineering blogs
+  list-sources     List every source slug, its type, and feed URL
 
 Global options:
   --help, -h       Show help`,
@@ -45,4 +47,9 @@ Global options:
   --sources          Source types to include: companies, independent (default: both)
   --search           Only return articles whose title contains <text> (case-insensitive)
   --limit, -n        Return at most N articles, newest first`,
+
+  listSources: `Usage: engblog list-sources
+
+Print every source as JSON: slug, type (company or independent), and the feed URL it fetches.
+Asana has no feed, so its URL is the page it scrapes.`,
 } as const;

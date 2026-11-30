@@ -42,9 +42,17 @@ export interface ArticleData {
   publishedAt: string | null;
 }
 
+export type SourceKind = "company" | "independent";
+
 export interface Article extends ArticleData {
   source: string;
-  sourceType: "company" | "independent";
+  sourceType: SourceKind;
+}
+
+export interface SourceInfo {
+  slug: string;
+  type: SourceKind;
+  url: string;
 }
 
 export interface HtmlSelectors {

@@ -9,6 +9,8 @@ const DATE_PATTERN = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
 // Each article card ends in an empty overlay link whose aria-labelledby points at the
 // element holding the card's title (h5) and "Author · Month D, YYYY" byline.
 export class AsanaProvider extends BaseProvider implements DataProvider {
+  readonly url = URL;
+
   async fetch(): Promise<ArticleData[]> {
     const res = await fetch(URL, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },

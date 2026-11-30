@@ -26,9 +26,26 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     process.exit(1);
   }
 
+  if (command === CliCommand.ListSources) {
+    parseListSourcesFlags(args.slice(1));
+  }
+
   const flags = parseFlags(args.slice(1), command);
 
   return { command, flags };
+}
+
+function parseListSourcesFlags(args: string[]): void {
+  for (const arg of args) {
+    if (CliFlag.Help.isFlag(arg)) {
+      console.log(HELP_MESSAGES.listSources);
+      process.exit(0);
+    }
+  }
+  if (args.length > 0) {
+    console.error(ERROR_MESSAGES.unexpectedArgs(CliCommand.ListSources, args));
+    process.exit(1);
+  }
 }
 
 function parseFlags(args: string[], command: string): ParsedFlags {

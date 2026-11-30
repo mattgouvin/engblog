@@ -10,7 +10,7 @@ const HTML_HEADERS = {
 
 export class HtmlProvider extends BaseProvider implements DataProvider {
   constructor(
-    protected url: string,
+    readonly url: string,
     protected selectors: HtmlSelectors
   ) {
     super();
