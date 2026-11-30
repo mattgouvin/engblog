@@ -7,7 +7,7 @@ import { VALID_FILTERS, ContentFilterIdentifier } from "../constants/filters";
 import type { ParsedArgs, ParsedFlags } from "../types/cli";
 import { SourceType } from "../constants/sources";
 import { CompaniesFlag } from "./flags/companies";
-import { DaysBackFlag, DateFlag } from "./flags/date";
+import { DaysBackFlag, DateFlag, EndDateFlag } from "./flags/date";
 import { FilterFlag } from "./flags/filter";
 
 export function parseCliArgs(argv: string[]): ParsedArgs {
@@ -33,7 +33,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const companiesProcessor = new CompaniesFlag();
   const daysBackProcessor = new DaysBackFlag();
   const startDateProcessor = new DateFlag(ERROR_MESSAGES.startDateInvalid);
-  const endDateProcessor = new DateFlag(ERROR_MESSAGES.endDateInvalid, true);
+  const endDateProcessor = new EndDateFlag(ERROR_MESSAGES.endDateInvalid);
   const includeProcessor = new FilterFlag(ERROR_MESSAGES.includeInvalid);
   const excludeProcessor = new FilterFlag(ERROR_MESSAGES.excludeInvalid);
 

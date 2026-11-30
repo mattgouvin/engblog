@@ -25,14 +25,7 @@ const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export class DateFlag implements FlagProcessor<Date> {
-  /**
-   * @param endOfDay When true, a date-only value (YYYY-MM-DD) resolves to the last
-   *   millisecond of that UTC day so the range includes the whole day.
-   */
-  constructor(
-    private errorMessage: string,
-    private endOfDay = false,
-  ) {}
+  constructor(private errorMessage: string) {}
 
   parse(args: string[], index: number): FlagProcessorResult<Date> {
     const dateStr = args[index + 1] ?? "";
@@ -43,13 +36,20 @@ export class DateFlag implements FlagProcessor<Date> {
       process.exit(1);
     }
 
-    if (this.endOfDay && DATE_ONLY_PATTERN.test(dateStr)) {
-      date.setTime(date.getTime() + MS_PER_DAY - 1);
-    }
-
     return {
       value: date,
       nextIndex: index + 2,
     };
+  }
+}
+
+/** Resolves a date-only value (YYYY-MM-DD) to the last millisecond of that UTC day. */
+export class EndDateFlag extends DateFlag {
+  override parse(args: string[], index: number): FlagProcessorResult<Date> {
+    const result = super.parse(args, index);
+    if (DATE_ONLY_PATTERN.test(args[index + 1] ?? "")) {
+      result.value.setTime(result.value.getTime() + MS_PER_DAY - 1);
+    }
+    return result;
   }
 }
