@@ -95,3 +95,16 @@ describe("--sources flag", () => {
     expect(result.flags.includeFilters).toEqual([ContentFilterIdentifier.AI]);
   });
 });
+
+describe("--startDate and --endDate", () => {
+  test("date-only --endDate includes the whole UTC day", () => {
+    const result = parseCliArgs(argv("--startDate", "2025-01-15", "--endDate", "2025-01-15"));
+    expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
+    expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T23:59:59.999Z");
+  });
+
+  test("--endDate with a time keeps the exact time", () => {
+    const result = parseCliArgs(argv("--startDate", "2025-01-15", "--endDate", "2025-01-15T12:00:00Z"));
+    expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T12:00:00.000Z");
+  });
+});

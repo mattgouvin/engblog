@@ -33,7 +33,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const companiesProcessor = new CompaniesFlag();
   const daysBackProcessor = new DaysBackFlag();
   const startDateProcessor = new DateFlag(ERROR_MESSAGES.startDateInvalid);
-  const endDateProcessor = new DateFlag(ERROR_MESSAGES.endDateInvalid);
+  const endDateProcessor = new DateFlag(ERROR_MESSAGES.endDateInvalid, true);
   const includeProcessor = new FilterFlag(ERROR_MESSAGES.includeInvalid);
   const excludeProcessor = new FilterFlag(ERROR_MESSAGES.excludeInvalid);
 
