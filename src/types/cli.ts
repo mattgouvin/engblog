@@ -1,11 +1,11 @@
 import type { Company } from "./index";
 import type { ContentFilterIdentifier } from "../constants/filters";
 import type { SourceType } from "../constants/sources";
+import type { CliCommand } from "../constants/commands";
 
-export interface ParsedArgs {
-  command: string;
-  flags: ParsedFlags;
-}
+export type ParsedArgs =
+  | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources; flags: ParsedFlags }
+  | { command: CliCommand.Open; index: number };
 
 export interface ParsedFlags {
   companies: Company[];

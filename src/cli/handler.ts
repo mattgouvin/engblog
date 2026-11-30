@@ -6,12 +6,15 @@ import type { DataProvider } from "../providers";
 import { SourceType } from "../constants/sources";
 import { buildOpml } from "../export";
 import type { OpmlFeed } from "../export";
+import { loadLastList, saveLastList } from "../dao/last-list";
+import { openInBrowser } from "./opener";
 import { ERROR_MESSAGES } from "./messages";
 
 const articleRepository = new ProviderArticleRepository();
 
 export async function listArticles(flags: ParsedFlags): Promise<void> {
   const articles = await articleRepository.list(flags);
+  await saveLastList(articles);
   console.log(JSON.stringify(articles, null, 2));
 }
 
@@ -55,4 +58,24 @@ export function getSources(): SourceInfo[] {
 
 export function listSources(): void {
   console.log(JSON.stringify(getSources(), null, 2));
+}
+
+export async function openArticle(index: number): Promise<void> {
+  const articles = await loadLastList();
+  if (!articles) {
+    console.error(ERROR_MESSAGES.noLastList);
+    process.exit(1);
+  }
+
+  const article = articles[index - 1];
+  if (!article) {
+    console.error(ERROR_MESSAGES.openIndexOutOfRange(index, articles.length));
+    process.exit(1);
+  }
+
+  if (!(await openInBrowser(article.url))) {
+    console.error(ERROR_MESSAGES.openFailed(article.url));
+    process.exit(1);
+  }
+  console.log(`Opened ${article.title}: ${article.url}`);
 }

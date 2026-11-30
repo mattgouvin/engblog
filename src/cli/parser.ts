@@ -20,8 +20,8 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     process.exit(0);
   }
 
-  const command = args[0]!;
-  if (!Object.values(CliCommand).includes(command as CliCommand)) {
+  const command = args[0]! as CliCommand;
+  if (!Object.values(CliCommand).includes(command)) {
     console.error(ERROR_MESSAGES.unknownCommand(command));
     process.exit(1);
   }
@@ -30,9 +30,35 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     parseListSourcesFlags(args.slice(1));
   }
 
+  if (command === CliCommand.Open) {
+    return { command, index: parseOpenIndex(args.slice(1)) };
+  }
+
   const flags = parseFlags(args.slice(1), command);
 
   return { command, flags };
+}
+
+function parseOpenIndex(args: string[]): number {
+  if (args.some((arg) => CliFlag.Help.isFlag(arg))) {
+    console.log(HELP_MESSAGES.open);
+    process.exit(0);
+  }
+
+  const value = args[0];
+  if (value === undefined) {
+    console.error(ERROR_MESSAGES.openIndexRequired);
+    process.exit(1);
+  }
+  if (args.length > 1) {
+    console.error(ERROR_MESSAGES.unknownFlag(args[1]!));
+    process.exit(1);
+  }
+  if (!/^[1-9]\d*$/.test(value)) {
+    console.error(ERROR_MESSAGES.openIndexInvalid(value));
+    process.exit(1);
+  }
+  return Number(value);
 }
 
 function parseListSourcesFlags(args: string[]): void {
