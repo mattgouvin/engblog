@@ -2,10 +2,12 @@ import type { Company } from "./index";
 import type { ContentFilterIdentifier } from "../constants/filters";
 import type { SourceType } from "../constants/sources";
 import type { CliCommand } from "../constants/commands";
+import type { Shell } from "../cli/completions";
 
 export type ParsedArgs =
   | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources; flags: ParsedFlags }
-  | { command: CliCommand.Open; index: number };
+  | { command: CliCommand.Open; index: number }
+  | { command: CliCommand.Completions; shell: Shell };
 
 export interface ParsedFlags {
   companies: Company[];
