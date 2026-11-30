@@ -24,6 +24,7 @@ export class DaysBackFlag implements FlagProcessor<{ startDate: Date; endDate: D
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/** Parses a date or datetime. A date-only value (YYYY-MM-DD) resolves to the start of that UTC day. */
 export class DateFlag implements FlagProcessor<Date> {
   constructor(private errorMessage: string) {}
 

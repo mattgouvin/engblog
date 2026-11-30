@@ -32,8 +32,8 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
 function parseFlags(args: string[], command: string): ParsedFlags {
   const companiesProcessor = new CompaniesFlag();
   const daysBackProcessor = new DaysBackFlag();
-  const startDateProcessor = new DateFlag(ERROR_MESSAGES.startDateInvalid);
-  const endDateProcessor = new EndDateFlag(ERROR_MESSAGES.endDateInvalid);
+  const startDateProcessor = new DateFlag(ERROR_MESSAGES.startInvalid);
+  const endDateProcessor = new EndDateFlag(ERROR_MESSAGES.endInvalid);
   const includeProcessor = new FilterFlag(ERROR_MESSAGES.includeInvalid);
   const excludeProcessor = new FilterFlag(ERROR_MESSAGES.excludeInvalid);
 
@@ -57,11 +57,11 @@ function parseFlags(args: string[], command: string): ParsedFlags {
       const result = daysBackProcessor.parse(args, i);
       daysBack = result.value;
       i = result.nextIndex;
-    } else if (CliFlag.StartDate.isFlag(arg)) {
+    } else if (CliFlag.Start.isFlag(arg)) {
       const result = startDateProcessor.parse(args, i);
       startDate = result.value;
       i = result.nextIndex;
-    } else if (CliFlag.EndDate.isFlag(arg)) {
+    } else if (CliFlag.End.isFlag(arg)) {
       const result = endDateProcessor.parse(args, i);
       endDate = result.value;
       i = result.nextIndex;
