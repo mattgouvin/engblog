@@ -10,13 +10,14 @@ import { loadLastList, saveLastList } from "../dao/last-list";
 import { openInBrowser } from "./opener";
 import { ERROR_MESSAGES } from "./messages";
 import { generateCompletion, type Shell } from "./completions";
+import { formatArticles } from "./format";
 
 const articleRepository = new ProviderArticleRepository();
 
 export async function listArticles(flags: ParsedFlags): Promise<void> {
   const articles = await articleRepository.list(flags);
   await saveLastList(articles);
-  console.log(JSON.stringify(articles, null, 2));
+  console.log(formatArticles(articles, flags.format));
 }
 
 export function exportOpml(flags: ParsedFlags): void {

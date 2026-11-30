@@ -1,5 +1,6 @@
 import type { Company } from "../types";
 import type { ContentFilterIdentifier } from "../constants/filters";
+import { VALID_FORMATS, DEFAULT_FORMAT, type OutputFormat } from "../constants/formats";
 
 export const ERROR_MESSAGES = {
   unknownCommand: (cmd: string) => `Unknown command: ${cmd}`,
@@ -15,6 +16,7 @@ export const ERROR_MESSAGES = {
   limitInvalid: "--limit must be a positive integer",
   daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
   dateRangeIncomplete: "Both --start and --end must be provided together",
+  formatInvalid: (validFormats: OutputFormat[]) => `--format must be one of: ${validFormats.join(", ")}`,
   openIndexRequired: "open requires an article number, e.g. engblog open 3",
   openIndexInvalid: (value: string) => `open: "${value}" is not a positive integer`,
   noLastList: "No saved article list. Run engblog list-articles first.",
@@ -42,7 +44,7 @@ Commands:
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--search <text>] [--limit|-n <n>]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--search <text>] [--limit|-n <n>] [--format|-f <format>]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
@@ -57,7 +59,9 @@ Global options:
                      Valid: ${validFilters.join(", ")}
   --sources          Source types to include: companies, independent (default: both)
   --search           Only return articles whose title contains <text> (case-insensitive)
-  --limit, -n        Return at most N articles, newest first`,
+  --limit, -n        Return at most N articles, newest first
+  --format, -f       Output format (default: ${DEFAULT_FORMAT})
+                     Valid: ${VALID_FORMATS.join(", ")}`,
 
   exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
 

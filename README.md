@@ -26,6 +26,8 @@ Open an article from the last list in the browser by its 1-based position:
 bun run src/index.ts open 3
 ```
 
+Output is a table by default. Pass `--format markdown`, `--format json`, or `--format csv` for other formats.
+
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
 ## Shell completions
