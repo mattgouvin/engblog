@@ -10,7 +10,8 @@ export class ProviderArticleRepository implements ArticleRepository {
   async list(filters: ArticleListFilters): Promise<Article[]> {
     const articles = await this.fetchArticles(filters.companies, filters.sources);
     const filtered = this.filterArticles(articles, filters);
-    return this.sortArticles(filtered);
+    const sorted = this.sortArticles(filtered);
+    return filters.limit === undefined ? sorted : sorted.slice(0, filters.limit);
   }
 
   private async fetchArticles(companies: Company[], sources?: SourceType[]): Promise<Article[]> {

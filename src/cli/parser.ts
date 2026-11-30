@@ -9,6 +9,7 @@ import { SourceType } from "../constants/sources";
 import { CompaniesFlag } from "./flags/companies";
 import { DaysBackFlag, DateFlag, EndDateFlag } from "./flags/date";
 import { FilterFlag } from "./flags/filter";
+import { LimitFlag } from "./flags/limit";
 
 export function parseCliArgs(argv: string[]): ParsedArgs {
   const args = argv.slice(2);
@@ -36,6 +37,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const endDateProcessor = new EndDateFlag(ERROR_MESSAGES.endInvalid);
   const includeProcessor = new FilterFlag(ERROR_MESSAGES.includeInvalid);
   const excludeProcessor = new FilterFlag(ERROR_MESSAGES.excludeInvalid);
+  const limitProcessor = new LimitFlag();
 
   let companies: Company[] = ALL_COMPANIES;
   let daysBack: { startDate: Date; endDate: Date } | undefined;
@@ -44,6 +46,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const includeFilters: ContentFilterIdentifier[] = [];
   const excludeFilters: ContentFilterIdentifier[] = [];
   let sources: SourceType[] | undefined;
+  let limit: number | undefined;
 
   let i = 0;
   while (i < args.length) {
@@ -72,6 +75,10 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     } else if (CliFlag.Exclude.isFlag(arg)) {
       const result = excludeProcessor.parse(args, i);
       excludeFilters.push(result.value);
+      i = result.nextIndex;
+    } else if (CliFlag.Limit.isFlag(arg)) {
+      const result = limitProcessor.parse(args, i);
+      limit = result.value;
       i = result.nextIndex;
     } else if (CliFlag.Sources.isFlag(arg)) {
       const values: SourceType[] = [];
@@ -129,6 +136,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     includeFilters,
     excludeFilters,
     sources,
+    limit,
   };
 }
 

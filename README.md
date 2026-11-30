@@ -9,6 +9,8 @@ make install
 make run ARGS="--companies google meta --daysBack 7"
 ```
 
+Add `--limit <n>` (or `-n <n>`) to return only the newest N articles, e.g. `make run ARGS="--daysBack 30 --limit 10"`.
+
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
 
