@@ -10,6 +10,14 @@ make run ARGS="--companies google meta --daysBack 7"
 bun run src/index.ts list-sources   # every slug, its type, and feed URL
 ```
 
+Export every source as OPML to subscribe in a feed reader:
+
+```bash
+bun run src/index.ts export-opml > engblog.opml
+```
+
+Asana has no feed, so the export skips it.
+
 Add `--limit <n>` (or `-n <n>`) to return only the newest N articles, e.g. `make run ARGS="--daysBack 30 --limit 10"`.
 
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.

@@ -62,6 +62,10 @@ export class RssProvider extends BaseProvider implements DataProvider {
     super();
   }
 
+  get feedUrl(): string {
+    return this.url;
+  }
+
   async fetch(): Promise<ArticleData[]> {
     const res = await fetch(this.url, {
       headers: RSS_HEADERS,

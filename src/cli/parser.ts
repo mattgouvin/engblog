@@ -125,6 +125,8 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     } else if (CliFlag.Help.isFlag(arg)) {
       if (command === CliCommand.ListArticles) {
         console.log(HELP_MESSAGES.listArticles(ALL_COMPANIES, VALID_FILTERS));
+      } else if (command === CliCommand.ExportOpml) {
+        console.log(HELP_MESSAGES.exportOpml(ALL_COMPANIES));
       } else {
         console.log(HELP_MESSAGES.global);
       }

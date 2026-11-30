@@ -17,6 +17,7 @@ export const ERROR_MESSAGES = {
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
   unexpectedArgs: (cmd: string, args: string[]) => `${cmd} takes no arguments: ${args.join(" ")}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
+  noFeed: (sources: string[]) => `Skipped sources without a feed: ${sources.join(", ")}`,
   searchRequired: "--search requires non-empty text",
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
 } as const;
@@ -26,6 +27,7 @@ export const HELP_MESSAGES = {
 
 Commands:
   list-articles    List articles from engineering blogs
+  export-opml      Print every source's feed as OPML for import into a feed reader
   list-sources     List every source slug, its type, and feed URL
 
 Global options:
@@ -47,6 +49,14 @@ Global options:
   --sources          Source types to include: companies, independent (default: both)
   --search           Only return articles whose title contains <text> (case-insensitive)
   --limit, -n        Return at most N articles, newest first`,
+
+  exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
+
+Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a note on stderr.
+
+  --companies, -c    Space-separated list of company slugs (default: all)
+                     Valid: ${validCompanies.join(", ")}
+  --sources          Source types to include: companies, independent (default: both)`,
 
   listSources: `Usage: engblog list-sources
 

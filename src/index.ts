@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { parseCliArgs } from "./cli/parser";
 import { CliCommand } from "./constants/commands";
-import { listArticles, listSources } from "./cli/handler";
+import { exportOpml, listArticles, listSources } from "./cli/handler";
 
 async function main(): Promise<void> {
   const { command, flags } = parseCliArgs(process.argv);
@@ -9,6 +9,9 @@ async function main(): Promise<void> {
   switch (command) {
     case CliCommand.ListArticles:
       await listArticles(flags);
+      break;
+    case CliCommand.ExportOpml:
+      exportOpml(flags);
       break;
     case CliCommand.ListSources:
       listSources();
