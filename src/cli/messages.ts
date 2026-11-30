@@ -14,6 +14,12 @@ export const ERROR_MESSAGES = {
   limitInvalid: "--limit must be a positive integer",
   daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
   dateRangeIncomplete: "Both --start and --end must be provided together",
+  openIndexRequired: "open requires an article number, e.g. engblog open 3",
+  openIndexInvalid: (value: string) => `open: "${value}" is not a positive integer`,
+  noLastList: "No saved article list. Run engblog list-articles first.",
+  openIndexOutOfRange: (index: number, count: number) =>
+    `open: article ${index} does not exist; the last list has ${count} article${count === 1 ? "" : "s"}`,
+  openFailed: (url: string) => `Failed to open ${url} in the browser`,
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
   unexpectedArgs: (cmd: string, args: string[]) => `${cmd} takes no arguments: ${args.join(" ")}`,
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
@@ -29,6 +35,7 @@ Commands:
   list-articles    List articles from engineering blogs
   export-opml      Print every source's feed as OPML for import into a feed reader
   list-sources     List every source slug, its type, and feed URL
+  open <n>         Open article n from the last list-articles result in the browser
 
 Global options:
   --help, -h       Show help`,
@@ -62,4 +69,8 @@ Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a n
 
 Print every source as JSON: slug, type (company or independent), and the feed URL it fetches.
 Asana has no feed, so its URL is the page it scrapes.`,
+
+  open: `Usage: engblog open <n>
+
+  Opens article n (1-based) from the last list-articles result in the default browser.`,
 } as const;

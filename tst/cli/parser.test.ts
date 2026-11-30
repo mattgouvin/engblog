@@ -4,9 +4,16 @@ import { parseCliArgs } from "../../src/cli/parser";
 import { ContentFilterIdentifier } from "../../src/constants/filters";
 import { SourceType } from "../../src/constants/sources";
 import { Company } from "../../src/types";
+import { CliCommand } from "../../src/constants/commands";
 
 // argv structure: [node, script, command, ...flags]
 const argv = (...flags: string[]) => ["bun", "engblog", "list-articles", ...flags];
+
+function parseList(args: string[]) {
+  const result = parseCliArgs(args);
+  if (result.command !== CliCommand.ListArticles) throw new Error(`Expected list-articles, got ${result.command}`);
+  return result;
+}
 
 describe("--sources flag", () => {
   let exitSpy: Mock<typeof process.exit>;
@@ -26,31 +33,31 @@ describe("--sources flag", () => {
 
   // Scenario: Default behavior unchanged
   test("omitting --sources returns sources: undefined", () => {
-    const result = parseCliArgs(argv());
+    const result = parseList(argv());
     expect(result.flags.sources).toBeUndefined();
   });
 
   // Scenario: Companies-only flag parses correctly
   test("--sources companies sets sources: ['companies']", () => {
-    const result = parseCliArgs(argv("--sources", "companies"));
+    const result = parseList(argv("--sources", "companies"));
     expect(result.flags.sources).toEqual([SourceType.Companies]);
   });
 
   // Scenario: Community-only flag parses correctly
   test("--sources independent sets sources: ['independent']", () => {
-    const result = parseCliArgs(argv("--sources", "independent"));
+    const result = parseList(argv("--sources", "independent"));
     expect(result.flags.sources).toEqual([SourceType.Independent]);
   });
 
   // Scenario: Both values (equivalent to default)
   test("--sources companies independent sets sources: ['companies', 'independent']", () => {
-    const result = parseCliArgs(argv("--sources", "companies", "independent"));
+    const result = parseList(argv("--sources", "companies", "independent"));
     expect(result.flags.sources).toEqual([SourceType.Companies, SourceType.Independent]);
   });
 
   // Scenario: Invalid source type
   test("--sources unknown exits 1 and lists valid values", () => {
-    expect(() => parseCliArgs(argv("--sources", "unknown"))).toThrow();
+    expect(() => parseList(argv("--sources", "unknown"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("companies"));
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("independent"));
@@ -58,14 +65,14 @@ describe("--sources flag", () => {
 
   // Scenario: --sources with no values
   test("--sources with no values exits 1", () => {
-    expect(() => parseCliArgs(argv("--sources"))).toThrow();
+    expect(() => parseList(argv("--sources"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   // Scenario: Conflict with --companies when sources is independent-only
   test("--sources independent --companies google exits 1 with mutual exclusion error", () => {
     expect(() =>
-      parseCliArgs(argv("--sources", "independent", "--companies", "google"))
+      parseList(argv("--sources", "independent", "--companies", "google"))
     ).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("mutually exclusive"));
@@ -73,14 +80,14 @@ describe("--sources flag", () => {
 
   // Scenario: --sources companies + --companies is allowed
   test("--sources companies --companies google is valid", () => {
-    const result = parseCliArgs(argv("--sources", "companies", "--companies", "google"));
+    const result = parseList(argv("--sources", "companies", "--companies", "google"));
     expect(result.flags.sources).toEqual([SourceType.Companies]);
     expect(result.flags.companies).toEqual([Company.Google]);
   });
 
   // Scenario: Compatible with other flags
   test("--sources independent --daysBack 7 parses correctly", () => {
-    const result = parseCliArgs(argv("--sources", "independent", "--daysBack", "7"));
+    const result = parseList(argv("--sources", "independent", "--daysBack", "7"));
     expect(result.flags.sources).toEqual([SourceType.Independent]);
     expect(result.flags.startDate).toBeInstanceOf(Date);
     expect(result.flags.endDate).toBeInstanceOf(Date);
@@ -88,7 +95,7 @@ describe("--sources flag", () => {
 
   // Scenario: Compatible with date and content filters (full spec scenario)
   test("--sources independent --daysBack 7 --include ai parses correctly", () => {
-    const result = parseCliArgs(argv("--sources", "independent", "--daysBack", "7", "--include", "ai"));
+    const result = parseList(argv("--sources", "independent", "--daysBack", "7", "--include", "ai"));
     expect(result.flags.sources).toEqual([SourceType.Independent]);
     expect(result.flags.startDate).toBeInstanceOf(Date);
     expect(result.flags.endDate).toBeInstanceOf(Date);
@@ -98,19 +105,19 @@ describe("--sources flag", () => {
 
 describe("--start and --end", () => {
   test("date-only values cover the whole UTC day", () => {
-    const result = parseCliArgs(argv("--start", "2025-01-15", "--end", "2025-01-15"));
+    const result = parseList(argv("--start", "2025-01-15", "--end", "2025-01-15"));
     expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
     expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T23:59:59.999Z");
   });
 
   test("full datetimes are used as given", () => {
-    const result = parseCliArgs(argv("--start", "2025-01-15T08:30:00Z", "--end", "2025-01-15T12:00:00Z"));
+    const result = parseList(argv("--start", "2025-01-15T08:30:00Z", "--end", "2025-01-15T12:00:00Z"));
     expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T08:30:00.000Z");
     expect(result.flags.endDate?.toISOString()).toBe("2025-01-15T12:00:00.000Z");
   });
 
   test("short flags -s and -e work", () => {
-    const result = parseCliArgs(argv("-s", "2025-01-15", "-e", "2025-01-16"));
+    const result = parseList(argv("-s", "2025-01-15", "-e", "2025-01-16"));
     expect(result.flags.startDate?.toISOString()).toBe("2025-01-15T00:00:00.000Z");
     expect(result.flags.endDate?.toISOString()).toBe("2025-01-16T23:59:59.999Z");
   });
@@ -133,27 +140,27 @@ describe("--search", () => {
   });
 
   test("omitting --search returns search: undefined", () => {
-    expect(parseCliArgs(argv()).flags.search).toBeUndefined();
+    expect(parseList(argv()).flags.search).toBeUndefined();
   });
 
   test("--search takes the next argument, trimmed", () => {
-    expect(parseCliArgs(argv("--search", "  Rate Limiting ")).flags.search).toBe("Rate Limiting");
+    expect(parseList(argv("--search", "  Rate Limiting ")).flags.search).toBe("Rate Limiting");
   });
 
   test("--search combines with other flags", () => {
-    const result = parseCliArgs(argv("--search", "kafka", "--include", "ai"));
+    const result = parseList(argv("--search", "kafka", "--include", "ai"));
     expect(result.flags.search).toBe("kafka");
     expect(result.flags.includeFilters).toEqual([ContentFilterIdentifier.AI]);
   });
 
   test("--search with no value exits 1", () => {
-    expect(() => parseCliArgs(argv("--search"))).toThrow();
+    expect(() => parseList(argv("--search"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("--search"));
   });
 
   test("--search with blank value exits 1", () => {
-    expect(() => parseCliArgs(argv("--search", "   "))).toThrow();
+    expect(() => parseList(argv("--search", "   "))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
@@ -175,25 +182,25 @@ describe("--limit", () => {
   });
 
   test("omitting --limit returns limit: undefined", () => {
-    expect(parseCliArgs(argv()).flags.limit).toBeUndefined();
+    expect(parseList(argv()).flags.limit).toBeUndefined();
   });
 
   test("--limit 5 sets limit: 5", () => {
-    expect(parseCliArgs(argv("--limit", "5")).flags.limit).toBe(5);
+    expect(parseList(argv("--limit", "5")).flags.limit).toBe(5);
   });
 
   test("short flag -n works", () => {
-    expect(parseCliArgs(argv("-n", "3")).flags.limit).toBe(3);
+    expect(parseList(argv("-n", "3")).flags.limit).toBe(3);
   });
 
   test.each(["0", "-1", "abc", "2.5", "5abc"])("--limit %s exits 1", (value) => {
-    expect(() => parseCliArgs(argv("--limit", value))).toThrow();
+    expect(() => parseList(argv("--limit", value))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("--limit must be a positive integer"));
   });
 
   test("--limit with no value exits 1", () => {
-    expect(() => parseCliArgs(argv("--limit"))).toThrow();
+    expect(() => parseList(argv("--limit"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
@@ -219,7 +226,7 @@ describe("list-sources", () => {
   });
 
   test("parses with no arguments", () => {
-    expect(parseCliArgs(sourcesArgv()).command).toBe("list-sources");
+    expect(parseCliArgs(sourcesArgv()).command).toBe(CliCommand.ListSources);
   });
 
   test("--help prints list-sources usage and exits 0", () => {
@@ -232,5 +239,43 @@ describe("list-sources", () => {
     expect(() => parseCliArgs(sourcesArgv("--companies", "google"))).toThrow();
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("takes no arguments"));
+  });
+});
+
+describe("open command", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+  const openArgv = (...args: string[]) => ["bun", "engblog", "open", ...args];
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  test("open 3 parses index 3", () => {
+    expect(parseCliArgs(openArgv("3"))).toEqual({ command: CliCommand.Open, index: 3 });
+  });
+
+  test.each([["0"], ["-1"], ["abc"], ["1.5"], ["2x"]])("open %s exits 1", (value) => {
+    expect(() => parseCliArgs(openArgv(value))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  test("open with no index exits 1", () => {
+    expect(() => parseCliArgs(openArgv())).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("requires an article number"));
+  });
+
+  test("open with extra arguments exits 1", () => {
+    expect(() => parseCliArgs(openArgv("1", "2"))).toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });

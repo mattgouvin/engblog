@@ -20,6 +20,12 @@ Asana has no feed, so the export skips it.
 
 Add `--limit <n>` (or `-n <n>`) to return only the newest N articles, e.g. `make run ARGS="--daysBack 30 --limit 10"`.
 
+Open an article from the last list in the browser by its 1-based position:
+
+```bash
+bun run src/index.ts open 3
+```
+
 Run `make` to list all targets. Run `make check` (lint, typecheck, and test) before opening a PR.
 
 
