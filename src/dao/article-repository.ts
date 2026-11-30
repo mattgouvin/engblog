@@ -9,6 +9,7 @@ export interface ArticleListFilters {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  limit?: number;
 }
 
 export interface ArticleRepository {

@@ -11,6 +11,7 @@ export const ERROR_MESSAGES = {
   includeInvalid: (validFilters: ContentFilterIdentifier[]) => `--include must be one of: ${validFilters.join(", ")}`,
   excludeInvalid: (validFilters: ContentFilterIdentifier[]) => `--exclude must be one of: ${validFilters.join(", ")}`,
   filterOverlap: (overlapping: ContentFilterIdentifier[]) => `Cannot use the same filter in both --include and --exclude: ${overlapping.join(", ")}`,
+  limitInvalid: "--limit must be a positive integer",
   daysBackMutuallyExclusive: "--daysBack cannot be used together with --start or --end",
   dateRangeIncomplete: "Both --start and --end must be provided together",
   unknownFlag: (flag: string) => `Unknown flag: ${flag}`,
@@ -27,7 +28,7 @@ Commands:
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--limit|-n <n>]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
@@ -40,5 +41,6 @@ Global options:
                      Valid: ${validFilters.join(", ")}
   --exclude, -x      Exclude articles matching filter (can be used multiple times)
                      Valid: ${validFilters.join(", ")}
-  --sources          Source types to include: companies, independent (default: both)`,
+  --sources          Source types to include: companies, independent (default: both)
+  --limit, -n        Return at most N articles, newest first`,
 } as const;

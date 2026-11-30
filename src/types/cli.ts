@@ -14,6 +14,7 @@ export interface ParsedFlags {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  limit?: number;
 }
 
 export interface FlagProcessor<T> {
