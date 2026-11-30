@@ -16,4 +16,5 @@ export class CliFlag {
   static readonly Exclude = new CliFlag("--exclude", "-x");
   static readonly Help = new CliFlag("--help", "-h");
   static readonly Sources = new CliFlag("--sources");
+  static readonly Search = new CliFlag("--search");
 }
