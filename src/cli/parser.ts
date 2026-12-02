@@ -119,6 +119,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const includeFilters: ContentFilterIdentifier[] = [];
   const excludeFilters: ContentFilterIdentifier[] = [];
   let sources: SourceType[] | undefined;
+  let noCache = false;
   let search: string | undefined;
   let limit: number | undefined;
   let format: OutputFormat = DEFAULT_FORMAT;
@@ -196,6 +197,9 @@ function parseFlags(args: string[], command: string): ParsedFlags {
       }
       sources = values;
       i = j;
+    } else if (CliFlag.NoCache.isFlag(arg)) {
+      noCache = true;
+      i++;
     } else if (CliFlag.Help.isFlag(arg)) {
       if (command === CliCommand.ListArticles) {
         console.log(HELP_MESSAGES.listArticles(ALL_COMPANIES, VALID_FILTERS));
@@ -238,6 +242,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     includeFilters,
     excludeFilters,
     sources,
+    noCache,
     search,
     limit,
     format,

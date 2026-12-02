@@ -353,3 +353,15 @@ describe("completions command", () => {
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("bash, zsh, fish"));
   });
 });
+
+describe("--no-cache flag", () => {
+  test("omitting --no-cache sets noCache to false", () => {
+    expect(parseList(argv()).flags.noCache).toBe(false);
+  });
+
+  test("--no-cache sets noCache to true alongside other flags", () => {
+    const result = parseList(argv("-c", "google", "--no-cache", "-d", "7"));
+    expect(result.flags.noCache).toBe(true);
+    expect(result.flags.companies).toEqual([Company.Google]);
+  });
+});
