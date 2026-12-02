@@ -38,6 +38,7 @@ export const COMMANDS: CommandSpec[] = [
   { name: CliCommand.ListSources, description: "List source slugs, types, and URLs" },
   { name: CliCommand.Open, description: "Open an article from the last result" },
   { name: CliCommand.Completions, description: "Print a shell completion script" },
+  { name: CliCommand.Doctor, description: "Check each feed's health" },
 ];
 
 export const LIST_ARTICLES_FLAGS: FlagSpec[] = [
@@ -57,6 +58,21 @@ export const LIST_ARTICLES_FLAGS: FlagSpec[] = [
 const EXPORT_OPML_FLAGS = LIST_ARTICLES_FLAGS.filter(({ flag }) =>
   [CliFlag.Companies, CliFlag.Sources, CliFlag.Help].includes(flag)
 );
+
+const STALE_DAYS_FLAG: FlagSpec = {
+  flag: CliFlag.StaleDays,
+  description: "Days before a feed counts as stale",
+  values: { hint: "number of days" },
+};
+
+const DOCTOR_FLAGS: FlagSpec[] = [
+  ...EXPORT_OPML_FLAGS.filter(({ flag }) => flag !== CliFlag.Help),
+  STALE_DAYS_FLAG,
+  { flag: CliFlag.Help, description: "Show help" },
+];
+
+/** Every flag with completable values, across commands. */
+const VALUE_FLAGS: FlagSpec[] = [...LIST_ARTICLES_FLAGS, STALE_DAYS_FLAG];
 
 export function generateCompletion(shell: Shell): string {
   switch (shell) {
@@ -86,13 +102,13 @@ function hint(spec: FlagSpec): string | undefined {
 }
 
 function bash(): string {
-  const cases = LIST_ARTICLES_FLAGS.filter((s) => candidates(s).length > 0)
+  const cases = VALUE_FLAGS.filter((s) => candidates(s).length > 0)
     .map((s) => {
       const guard = !s.multiple ? "[[ $dist -eq 1 ]] && " : "";
       return `    ${names(s.flag).join("|")}) ${guard}{ COMPREPLY=($(compgen -W "${candidates(s).join(" ")}" -- "$cur")); return; } ;;`;
     })
     .join("\n");
-  const freeForm = LIST_ARTICLES_FLAGS.filter((s) => hint(s))
+  const freeForm = VALUE_FLAGS.filter((s) => hint(s))
     .flatMap((s) => names(s.flag))
     .join("|");
 
@@ -112,6 +128,7 @@ _${BIN}() {
       return ;;
     ${CliCommand.ListArticles}) local flags="${allFlagNames(LIST_ARTICLES_FLAGS).join(" ")}" ;;
     ${CliCommand.ExportOpml}) local flags="${allFlagNames(EXPORT_OPML_FLAGS).join(" ")}" ;;
+    ${CliCommand.Doctor}) local flags="${allFlagNames(DOCTOR_FLAGS).join(" ")}" ;;
     ${CliCommand.ListSources}|${CliCommand.Open}) local flags="${names(CliFlag.Help).join(" ")}" ;;
     *) return ;;
   esac
@@ -137,7 +154,7 @@ complete -F _${BIN} ${BIN}
 function zsh(): string {
   const describe = (name: string, description: string) => `'${name}:${description}'`;
   const commands = COMMANDS.map((c) => describe(c.name, c.description)).join(" ");
-  const cases = LIST_ARTICLES_FLAGS.filter((s) => s.values)
+  const cases = VALUE_FLAGS.filter((s) => s.values)
     .map((s) => {
       const guard = !s.multiple ? "(( dist == 1 )) && " : "";
       const action = hint(s) ? `_message '${hint(s)}'` : `compadd -- ${candidates(s).join(" ")}`;
@@ -158,6 +175,7 @@ _${BIN}() {
     ${CliCommand.Completions}) (( CURRENT == 3 )) && compadd -- ${VALID_SHELLS.join(" ")}; return ;;
     ${CliCommand.ListArticles}) local -a flags=(${LIST_ARTICLES_FLAGS.flatMap((s) => names(s.flag).map((n) => describe(n, s.description))).join(" ")}) ;;
     ${CliCommand.ExportOpml}) local -a flags=(${EXPORT_OPML_FLAGS.flatMap((s) => names(s.flag).map((n) => describe(n, s.description))).join(" ")}) ;;
+    ${CliCommand.Doctor}) local -a flags=(${DOCTOR_FLAGS.flatMap((s) => names(s.flag).map((n) => describe(n, s.description))).join(" ")}) ;;
     ${CliCommand.ListSources}|${CliCommand.Open}) local -a flags=(${names(CliFlag.Help).map((n) => describe(n, "Show help")).join(" ")}) ;;
     *) return 1 ;;
   esac
@@ -196,7 +214,12 @@ function fish(): string {
     return `complete -c ${BIN} -n '${exportCondition}' -l ${s.flag.long.slice(2)}${short} -d '${s.description}'`;
   });
   // fish has no hint for free-form values, so flags like --daysBack complete nothing.
-  const valueLines = LIST_ARTICLES_FLAGS.filter((s) => candidates(s).length > 0).map((s) => {
+  const doctorCondition = `__fish_seen_subcommand_from ${CliCommand.Doctor}`;
+  const doctorFlagLines = DOCTOR_FLAGS.map((s) => {
+    const short = s.flag.short ? ` -s ${s.flag.short.slice(1)}` : "";
+    return `complete -c ${BIN} -n '${doctorCondition}' -l ${s.flag.long.slice(2)}${short} -d '${s.description}'`;
+  });
+  const valueLines = VALUE_FLAGS.filter((s) => candidates(s).length > 0).map((s) => {
     const max = s.multiple ? 0 : 1;
     const condition = `__${BIN}_after_flag ${max} ${names(s.flag).join(" ")}`;
     return `complete -c ${BIN} -n '${condition}' -a '${candidates(s).join(" ")}'`;
@@ -227,6 +250,7 @@ complete -c ${BIN} -n __fish_use_subcommand -l help -s h -d 'Show help'
 complete -c ${BIN} -n '__fish_seen_subcommand_from ${CliCommand.Completions}; and not __fish_seen_subcommand_from ${VALID_SHELLS.join(" ")}' -a '${VALID_SHELLS.join(" ")}'
 ${flagLines.join("\n")}
 ${exportFlagLines.join("\n")}
+${doctorFlagLines.join("\n")}
 ${valueLines.join("\n")}
 `;
 }

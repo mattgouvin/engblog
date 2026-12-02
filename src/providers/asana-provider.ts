@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 import type { ArticleData } from "../types";
-import type { DataProvider } from "./provider";
-import { BaseProvider, FETCH_TIMEOUT_MS, USER_AGENT } from "./base-provider";
+import type { DataProvider, FeedCheck } from "./provider";
+import { BaseProvider, FETCH_TIMEOUT_MS, HttpError, USER_AGENT } from "./base-provider";
 
 const URL = "https://asana.com/inside-asana/engineering-spotlight";
 const DATE_PATTERN = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
@@ -11,13 +11,17 @@ const DATE_PATTERN = /[A-Z][a-z]+ \d{1,2}, \d{4}/;
 export class AsanaProvider extends BaseProvider implements DataProvider {
   readonly url = URL;
 
-  async fetch(): Promise<ArticleData[]> {
+  async check(): Promise<FeedCheck> {
     const res = await fetch(URL, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${URL}`);
-    const root = parse(await res.text());
+    if (!res.ok) throw new HttpError(res.status, URL);
+    return { status: res.status, articles: this.parseHtml(await res.text()) };
+  }
+
+  private parseHtml(html: string): ArticleData[] {
+    const root = parse(html);
 
     const articles = new Map<string, ArticleData>();
     for (const link of root.querySelectorAll('a[href^="/inside-asana/"][aria-labelledby]')) {

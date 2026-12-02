@@ -6,7 +6,7 @@ import type { Shell } from "../cli/completions";
 import type { OutputFormat } from "../constants/formats";
 
 export type ParsedArgs =
-  | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources; flags: ParsedFlags }
+  | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources | CliCommand.Doctor; flags: ParsedFlags }
   | { command: CliCommand.Open; index: number }
   | { command: CliCommand.Completions; shell: Shell };
 
@@ -21,6 +21,8 @@ export interface ParsedFlags {
   search?: string;
   limit?: number;
   format: OutputFormat;
+  /** doctor only: days without a new post before a feed counts as stale */
+  staleDays?: number;
 }
 
 export interface FlagProcessor<T> {

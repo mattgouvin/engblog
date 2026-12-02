@@ -1,6 +1,23 @@
 import { ERROR_MESSAGES } from "../messages";
 import type { FlagProcessor, FlagProcessorResult } from "../../types/cli";
 
+/** Parses a positive integer, e.g. --staleDays 30. */
+export class PositiveIntFlag implements FlagProcessor<number> {
+  constructor(private errorMessage: string) {}
+
+  parse(args: string[], index: number): FlagProcessorResult<number> {
+    const raw = args[index + 1] ?? "";
+    const value = Number(raw);
+
+    if (!/^\d+$/.test(raw) || value < 1) {
+      console.error(this.errorMessage);
+      process.exit(1);
+    }
+
+    return { value, nextIndex: index + 2 };
+  }
+}
+
 export class DaysBackFlag implements FlagProcessor<{ startDate: Date; endDate: Date }> {
   parse(args: string[], index: number): FlagProcessorResult<{ startDate: Date; endDate: Date }> {
     const value = parseInt(args[index + 1] ?? "", 10);

@@ -1,13 +1,13 @@
 import type { Company } from "../types";
 import { ALL_COMPANIES } from "../providers";
-import { CliCommand } from "../constants/commands";
+import { CliCommand, DEFAULT_STALE_DAYS } from "../constants/commands";
 import { CliFlag } from "./flags/definitions";
 import { ERROR_MESSAGES, HELP_MESSAGES } from "./messages";
 import { VALID_FILTERS, ContentFilterIdentifier } from "../constants/filters";
 import type { ParsedArgs, ParsedFlags } from "../types/cli";
 import { SourceType } from "../constants/sources";
 import { CompaniesFlag } from "./flags/companies";
-import { DaysBackFlag, DateFlag, EndDateFlag } from "./flags/date";
+import { DaysBackFlag, DateFlag, EndDateFlag, PositiveIntFlag } from "./flags/date";
 import { FilterFlag } from "./flags/filter";
 import { SearchFlag } from "./flags/search";
 import { LimitFlag } from "./flags/limit";
@@ -93,6 +93,12 @@ function parseShell(args: string[]): Shell {
   }
   return shell as Shell;
 }
+/** Flags doctor accepts. Any other known flag is rejected for doctor, and --staleDays is rejected elsewhere. */
+const DOCTOR_FLAGS = [CliFlag.Companies, CliFlag.Sources, CliFlag.StaleDays];
+const KNOWN_FLAGS = [
+  CliFlag.Companies, CliFlag.DaysBack, CliFlag.Start, CliFlag.End, CliFlag.Include,
+  CliFlag.Exclude, CliFlag.Search, CliFlag.Limit, CliFlag.Format, CliFlag.Sources, CliFlag.StaleDays,
+];
 
 function parseFlags(args: string[], command: string): ParsedFlags {
   const companiesProcessor = new CompaniesFlag();
@@ -104,6 +110,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const searchProcessor = new SearchFlag();
   const limitProcessor = new LimitFlag();
   const formatProcessor = new FormatFlag();
+  const staleDaysProcessor = new PositiveIntFlag(ERROR_MESSAGES.staleDaysInvalid);
 
   let companies: Company[] = ALL_COMPANIES;
   let daysBack: { startDate: Date; endDate: Date } | undefined;
@@ -115,10 +122,21 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   let search: string | undefined;
   let limit: number | undefined;
   let format: OutputFormat = DEFAULT_FORMAT;
+  let staleDays: number | undefined;
 
   let i = 0;
   while (i < args.length) {
     const arg = args[i]!;
+
+    const known = KNOWN_FLAGS.find((flag) => flag.isFlag(arg));
+    if (command === CliCommand.Doctor && known && !DOCTOR_FLAGS.includes(known)) {
+      console.error(ERROR_MESSAGES.flagNotSupported(arg, command));
+      process.exit(1);
+    }
+    if (known === CliFlag.StaleDays && command !== CliCommand.Doctor) {
+      console.error(ERROR_MESSAGES.flagNotSupported(arg, command));
+      process.exit(1);
+    }
 
     if (CliFlag.Companies.isFlag(arg)) {
       const result = companiesProcessor.parse(args, i);
@@ -156,6 +174,10 @@ function parseFlags(args: string[], command: string): ParsedFlags {
       const result = formatProcessor.parse(args, i);
       format = result.value;
       i = result.nextIndex;
+    } else if (CliFlag.StaleDays.isFlag(arg)) {
+      const result = staleDaysProcessor.parse(args, i);
+      staleDays = result.value;
+      i = result.nextIndex;
     } else if (CliFlag.Sources.isFlag(arg)) {
       const values: SourceType[] = [];
       let j = i + 1;
@@ -177,6 +199,8 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     } else if (CliFlag.Help.isFlag(arg)) {
       if (command === CliCommand.ListArticles) {
         console.log(HELP_MESSAGES.listArticles(ALL_COMPANIES, VALID_FILTERS));
+      } else if (command === CliCommand.Doctor) {
+        console.log(HELP_MESSAGES.doctor(ALL_COMPANIES, DEFAULT_STALE_DAYS));
       } else if (command === CliCommand.ExportOpml) {
         console.log(HELP_MESSAGES.exportOpml(ALL_COMPANIES));
       } else {
@@ -217,6 +241,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     search,
     limit,
     format,
+    staleDays,
   };
 }
 
