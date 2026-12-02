@@ -124,7 +124,7 @@ function parseFlags(args: string[], command: string, config: EngblogConfig): Par
   let noCache = false;
   let search: string | undefined;
   let limit: number | undefined;
-  let format: OutputFormat = DEFAULT_FORMAT;
+  let format: OutputFormat | undefined;
   let staleDays: number | undefined;
 
   let i = 0;
@@ -251,7 +251,7 @@ function parseFlags(args: string[], command: string, config: EngblogConfig): Par
     noCache,
     search,
     limit,
-    format,
+    format: format ?? config.format ?? DEFAULT_FORMAT,
     staleDays,
   };
 }

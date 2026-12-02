@@ -3,6 +3,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { Company, IndependentSource } from "../types";
 import { VALID_FILTERS, ContentFilterIdentifier } from "../constants/filters";
+import { VALID_FORMATS, OutputFormat } from "../constants/formats";
 
 export interface FeedConfig {
   /** Slug shown as the article source and used as the cache key */
@@ -16,10 +17,11 @@ export interface EngblogConfig {
   include?: ContentFilterIdentifier[];
   exclude?: ContentFilterIdentifier[];
   feeds?: FeedConfig[];
+  format?: OutputFormat;
 }
 
 const FEED_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-const KNOWN_KEYS = new Set(["companies", "include", "exclude", "feeds"]);
+const KNOWN_KEYS = new Set(["companies", "include", "exclude", "feeds", "format"]);
 const BUILT_IN_SOURCES = new Set<string>([...Object.values(Company), ...Object.values(IndependentSource)]);
 
 export function defaultConfigPath(): string {
@@ -70,6 +72,9 @@ export function parseConfig(raw: unknown, path: string): EngblogConfig {
   if (obj.feeds !== undefined) {
     config.feeds = parseFeeds(obj.feeds, path);
   }
+  if (obj.format !== undefined) {
+    config.format = parseFormat(obj.format, path);
+  }
   return config;
 }
 
@@ -84,6 +89,13 @@ function parseEnumList<T extends string>(value: unknown, valid: T[], key: string
     return fail(path, `Unknown "${key}" values: ${invalid.join(", ")}. Valid: ${valid.join(", ")}`);
   }
   return normalized as T[];
+}
+
+function parseFormat(value: unknown, path: string): OutputFormat {
+  if (typeof value !== "string" || !VALID_FORMATS.includes(value as OutputFormat)) {
+    return fail(path, `"format" must be one of: ${VALID_FORMATS.join(", ")}`);
+  }
+  return value as OutputFormat;
 }
 
 function parseFeeds(value: unknown, path: string): FeedConfig[] {

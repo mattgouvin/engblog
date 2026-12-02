@@ -68,7 +68,7 @@ Global options:
 
 Defaults for --companies, --include, and --exclude, plus extra RSS feeds, come from
 $XDG_CONFIG_HOME/engblog/config.json (default ~/.config/engblog/config.json).
-A flag replaces the config value for that option.`,
+A flag replaces the config value for that option. "format" sets the default --format.`,
 
   exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
 

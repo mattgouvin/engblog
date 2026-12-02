@@ -6,6 +6,7 @@ import { join } from "path";
 import { loadConfig, defaultConfigPath } from "../../src/config";
 import { Company } from "../../src/types";
 import { ContentFilterIdentifier } from "../../src/constants/filters";
+import { OutputFormat } from "../../src/constants/formats";
 
 describe("loadConfig", () => {
   let dir: string;
@@ -67,8 +68,18 @@ describe("loadConfig", () => {
   });
 
   test("unknown key exits 1", () => {
+    write({ theme: "dark" });
+    expectExit('Unknown key "theme"');
+  });
+
+  test("reads format", () => {
     write({ format: "markdown" });
-    expectExit('Unknown key "format"');
+    expect(loadConfig(path)).toEqual({ format: OutputFormat.Markdown });
+  });
+
+  test("invalid format exits 1", () => {
+    write({ format: "xml" });
+    expectExit('"format" must be one of');
   });
 
   test("unknown company exits 1", () => {

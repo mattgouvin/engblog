@@ -427,3 +427,15 @@ describe("config defaults", () => {
     expect(flags.feeds).toEqual([]);
   });
 });
+
+describe("config format", () => {
+  test("config format sets the default output format", () => {
+    const { flags } = withFlags(parseCliArgs(argv(), { format: OutputFormat.Json }));
+    expect(flags.format).toBe(OutputFormat.Json);
+  });
+
+  test("--format replaces the config format", () => {
+    const { flags } = withFlags(parseCliArgs(argv("--format", "csv"), { format: OutputFormat.Json }));
+    expect(flags.format).toBe(OutputFormat.Csv);
+  });
+});
