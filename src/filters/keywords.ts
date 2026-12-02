@@ -17,7 +17,7 @@ export class KeywordFilter implements Filter {
       .filter((k) => !k.includes(" "))
       .map((k) => {
         const lower = k.toLowerCase();
-        const plural = lower.endsWith("y") ? lower.slice(0, -1) + "ies" : lower + "s";
+        const plural = /[^aeiou]y$/.test(lower) ? lower.slice(0, -1) + "ies" : lower + "s";
         return new RegExp(`\\b(${lower}|${plural})\\b`, "i");
       });
   }
