@@ -1,7 +1,7 @@
 import { parse, type HTMLElement } from "node-html-parser";
 import type { ArticleData, HtmlSelectors } from "../types";
-import type { DataProvider } from "./provider";
-import { BaseProvider, FETCH_TIMEOUT_MS, USER_AGENT } from "./base-provider";
+import type { DataProvider, FeedCheck } from "./provider";
+import { BaseProvider, FETCH_TIMEOUT_MS, HttpError, USER_AGENT } from "./base-provider";
 
 const HTML_HEADERS = {
   "User-Agent": USER_AGENT,
@@ -45,18 +45,18 @@ export class HtmlProvider extends BaseProvider implements DataProvider {
     return { title, url: articleUrl, publishedAt };
   }
 
-  async fetch(): Promise<ArticleData[]> {
+  async check(): Promise<FeedCheck> {
     const res = await fetch(this.url, {
       headers: HTML_HEADERS,
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${this.url}`);
-    const html = await res.text();
-    const root = parse(html);
+    if (!res.ok) throw new HttpError(res.status, this.url);
+    const root = parse(await res.text());
 
-    return root
+    const articles = root
       .querySelectorAll(this.selectors.item)
       .map((element) => this.extractArticleFromHtmlElement(element))
       .filter((a) => a.url);
+    return { status: res.status, articles };
   }
 }

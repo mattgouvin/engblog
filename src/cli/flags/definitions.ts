@@ -19,4 +19,5 @@ export class CliFlag {
   static readonly Help = new CliFlag("--help", "-h");
   static readonly Sources = new CliFlag("--sources");
   static readonly Search = new CliFlag("--search");
+  static readonly StaleDays = new CliFlag("--staleDays");
 }

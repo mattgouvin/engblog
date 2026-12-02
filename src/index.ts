@@ -2,6 +2,7 @@
 import { parseCliArgs } from "./cli/parser";
 import { CliCommand } from "./constants/commands";
 import { exportOpml, listArticles, listSources, openArticle, printCompletion } from "./cli/handler";
+import { doctor } from "./cli/doctor";
 
 async function main(): Promise<void> {
   const args = parseCliArgs(process.argv);
@@ -21,6 +22,9 @@ async function main(): Promise<void> {
       break;
     case CliCommand.Completions:
       printCompletion(args.shell);
+      break;
+    case CliCommand.Doctor:
+      await doctor(args.flags);
       break;
   }
 }

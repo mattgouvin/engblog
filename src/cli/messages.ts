@@ -28,6 +28,8 @@ export const ERROR_MESSAGES = {
   sourcesInvalid: `--sources values must be one or more of: companies, independent`,
   noFeed: (sources: string[]) => `Skipped sources without a feed: ${sources.join(", ")}`,
   searchRequired: "--search requires non-empty text",
+  staleDaysInvalid: "--staleDays must be a positive integer",
+  flagNotSupported: (flag: string, command: string) => `${flag} is not supported by ${command}`,
   sourcesIndependentCompaniesConflict: `--sources independent and --companies are mutually exclusive`,
 } as const;
 
@@ -40,6 +42,7 @@ Commands:
   list-sources     List every source slug, its type, and feed URL
   open <n>         Open article n from the last list-articles result in the browser
   completions      Print a shell completion script (bash, zsh, fish)
+  doctor           Check each feed's HTTP status, latest post date, and staleness
 
 Global options:
   --help, -h       Show help`,
@@ -75,6 +78,16 @@ Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a n
 
 Print every source as JSON: slug, type (company or independent), and the feed URL it fetches.
 Asana has no feed, so its URL is the page it scrapes.`,
+
+  doctor: (validCompanies: Company[], defaultStaleDays: number) => `Usage: engblog doctor [--companies|-c <slug> ...] [--sources <type> ...] [--staleDays <n>]
+
+Fetches each feed live, bypassing the cache, and reports its HTTP status, latest post date, and health.
+Exits 1 if any feed errors, has no dated posts, or is stale.
+
+  --companies, -c    Space-separated list of company slugs (default: all)
+                     Valid: ${validCompanies.join(", ")}
+  --sources          Source types to check: companies, independent (default: both)
+  --staleDays        Flag a feed as stale when its latest post is older than N days (default: ${defaultStaleDays})`,
 
   open: `Usage: engblog open <n>
 
