@@ -1,4 +1,4 @@
-import { mock, describe, test, expect } from "bun:test";
+import { mock, describe, test, expect, beforeEach, afterEach } from "bun:test";
 
 mock.module("../../src/providers", () => ({
   providerRegistry: {
@@ -25,9 +25,13 @@ mock.module("../../src/providers", () => ({
   ALL_COMPANIES: ["google"],
 }));
 
+const cachedArticles = [{ title: "Cached Post", url: "https://cached.example/1", publishedAt: "2026-03-05" }];
+let cacheEnabled = false;
+const setCachedArticles = mock(() => Promise.resolve());
+
 mock.module("../../src/dao/cache", () => ({
-  getCachedArticles: () => Promise.resolve(null),
-  setCachedArticles: () => Promise.resolve(),
+  getCachedArticles: () => Promise.resolve(cacheEnabled ? cachedArticles : null),
+  setCachedArticles,
 }));
 
 import { ProviderArticleRepository } from "../../src/dao/provider-article-repository";
@@ -136,5 +140,29 @@ describe("ProviderArticleRepository limit", () => {
   test("limit larger than the result count returns every article", async () => {
     const articles = await repo.list({ ...BASE_FILTERS, limit: 100 });
     expect(articles).toHaveLength(4);
+  });
+});
+
+describe("ProviderArticleRepository noCache", () => {
+  beforeEach(() => {
+    cacheEnabled = true;
+    setCachedArticles.mockClear();
+  });
+
+  afterEach(() => {
+    cacheEnabled = false;
+  });
+
+  test("serves cached articles by default", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS });
+    expect(articles.every((a) => a.title === "Cached Post")).toBe(true);
+    expect(setCachedArticles).not.toHaveBeenCalled();
+  });
+
+  test("noCache: true skips the cache, fetches fresh, and rewrites the cache", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, noCache: true });
+    expect(articles.some((a) => a.title === "Cached Post")).toBe(false);
+    expect(articles.map((a) => a.title)).toContain("Google Tech Post");
+    expect(setCachedArticles).toHaveBeenCalledTimes(2);
   });
 });

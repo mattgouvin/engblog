@@ -51,6 +51,10 @@ engblog completions fish > ~/.config/fish/completions/engblog.fish
 Completions cover commands, flags, company slugs, source types, content filters, and shell names.
 
 
+## Caching
+
+The CLI caches each source's articles for one hour in `$TMPDIR/engblog-cache`. Pass `--no-cache` to skip cached results and fetch every source fresh; the fresh results replace the cache.
+
 ## Sources
 
 Most providers read each company's official RSS or Atom feed. Asana has no working feed, so its provider fetches the engineering-spotlight page and parses the article cards from the HTML.

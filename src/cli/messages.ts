@@ -47,7 +47,7 @@ Commands:
 Global options:
   --help, -h       Show help`,
 
-  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--search <text>] [--limit|-n <n>] [--format|-f <format>]
+  listArticles: (validCompanies: Company[], validFilters: ContentFilterIdentifier[]) => `Usage: engblog list-articles [--companies|-c <slug> ...] [--daysBack|-d <n> | --start|-s <date> --end|-e <date>] [--include|-i <filter> ...] [--exclude|-x <filter> ...] [--no-cache] [--search <text>] [--limit|-n <n>] [--format|-f <format>]
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
@@ -72,7 +72,8 @@ Prints OPML to stdout. Sources without a feed (e.g., asana) are skipped with a n
 
   --companies, -c    Space-separated list of company slugs (default: all)
                      Valid: ${validCompanies.join(", ")}
-  --sources          Source types to include: companies, independent (default: both)`,
+  --sources          Source types to include: companies, independent (default: both)
+  --no-cache         Skip cached results and fetch every source fresh (cache is still updated)`,
 
   listSources: `Usage: engblog list-sources
 

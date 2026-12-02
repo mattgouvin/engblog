@@ -9,6 +9,8 @@ export interface ArticleListFilters {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  /** Skip cached results and fetch every source fresh */
+  noCache?: boolean;
   /** Case-insensitive substring to match against article titles */
   search?: string;
   limit?: number;

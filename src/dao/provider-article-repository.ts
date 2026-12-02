@@ -8,20 +8,20 @@ import { getCachedArticles, setCachedArticles } from "./cache";
 
 export class ProviderArticleRepository implements ArticleRepository {
   async list(filters: ArticleListFilters): Promise<Article[]> {
-    const articles = await this.fetchArticles(filters.companies, filters.sources);
+    const articles = await this.fetchArticles(filters.companies, filters.sources, filters.noCache ?? false);
     const filtered = this.filterArticles(articles, filters);
     const sorted = this.sortArticles(filtered);
     return filters.limit === undefined ? sorted : sorted.slice(0, filters.limit);
   }
 
-  private async fetchArticles(companies: Company[], sources?: SourceType[]): Promise<Article[]> {
+  private async fetchArticles(companies: Company[], sources: SourceType[] | undefined, noCache: boolean): Promise<Article[]> {
     const includeCompanies = !sources || sources.includes(SourceType.Companies);
     const includeIndependent = !sources || sources.includes(SourceType.Independent);
     const fetchCompanies = includeCompanies ? companies : [];
     const independentSources = includeIndependent ? ALL_INDEPENDENT_SOURCES : [];
 
     const companyPromises: Promise<Article[]>[] = fetchCompanies.map(async (company): Promise<Article[]> => {
-      const cached = await getCachedArticles(company);
+      const cached = noCache ? null : await getCachedArticles(company);
       if (cached) {
         return cached.map(article => ({ ...article, source: company, sourceType: "company" as const }));
       }
@@ -31,7 +31,7 @@ export class ProviderArticleRepository implements ArticleRepository {
     });
 
     const independentPromises: Promise<Article[]>[] = independentSources.map(async (source): Promise<Article[]> => {
-      const cached = await getCachedArticles(source);
+      const cached = noCache ? null : await getCachedArticles(source);
       if (cached) {
         return cached.map(article => ({ ...article, source, sourceType: "independent" as const }));
       }
