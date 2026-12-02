@@ -1,6 +1,7 @@
 import type { Article, Company } from "../types";
 import type { ContentFilterIdentifier } from "../constants/filters";
 import type { SourceType } from "../constants/sources";
+import type { FeedConfig } from "../config";
 
 export interface ArticleListFilters {
   companies: Company[];
@@ -9,6 +10,7 @@ export interface ArticleListFilters {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  feeds?: FeedConfig[];
   /** Skip cached results and fetch every source fresh */
   noCache?: boolean;
   /** Case-insensitive substring to match against article titles */

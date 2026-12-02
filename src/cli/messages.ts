@@ -64,7 +64,11 @@ Global options:
   --search           Only return articles whose title contains <text> (case-insensitive)
   --limit, -n        Return at most N articles, newest first
   --format, -f       Output format (default: ${DEFAULT_FORMAT})
-                     Valid: ${VALID_FORMATS.join(", ")}`,
+                     Valid: ${VALID_FORMATS.join(", ")}
+
+Defaults for --companies, --include, and --exclude, plus extra RSS feeds, come from
+$XDG_CONFIG_HOME/engblog/config.json (default ~/.config/engblog/config.json).
+A flag replaces the config value for that option.`,
 
   exportOpml: (validCompanies: Company[]) => `Usage: engblog export-opml [--companies|-c <slug> ...] [--sources <type> ...]
 

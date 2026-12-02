@@ -14,8 +14,10 @@ import { LimitFlag } from "./flags/limit";
 import { Shell, VALID_SHELLS } from "./completions";
 import { FormatFlag } from "./flags/format";
 import { DEFAULT_FORMAT, type OutputFormat } from "../constants/formats";
+import type { EngblogConfig } from "../config";
 
-export function parseCliArgs(argv: string[]): ParsedArgs {
+/** Parses argv. Config values are defaults; a flag replaces the config value for its option. */
+export function parseCliArgs(argv: string[], config: EngblogConfig = {}): ParsedArgs {
   const args = argv.slice(2);
 
   if (args.length === 0 || CliFlag.Help.isFlag(args[0]!)) {
@@ -41,7 +43,7 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
     return { command, shell: parseShell(args.slice(1)) };
   }
 
-  const flags = parseFlags(args.slice(1), command);
+  const flags = parseFlags(args.slice(1), command, config);
 
   return { command, flags };
 }
@@ -100,7 +102,7 @@ const KNOWN_FLAGS = [
   CliFlag.Exclude, CliFlag.Search, CliFlag.Limit, CliFlag.Format, CliFlag.Sources, CliFlag.StaleDays,
 ];
 
-function parseFlags(args: string[], command: string): ParsedFlags {
+function parseFlags(args: string[], command: string, config: EngblogConfig): ParsedFlags {
   const companiesProcessor = new CompaniesFlag();
   const daysBackProcessor = new DaysBackFlag();
   const startDateProcessor = new DateFlag(ERROR_MESSAGES.startInvalid);
@@ -112,7 +114,7 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   const formatProcessor = new FormatFlag();
   const staleDaysProcessor = new PositiveIntFlag(ERROR_MESSAGES.staleDaysInvalid);
 
-  let companies: Company[] = ALL_COMPANIES;
+  let companies: Company[] | undefined;
   let daysBack: { startDate: Date; endDate: Date } | undefined;
   let startDate: Date | undefined;
   let endDate: Date | undefined;
@@ -229,6 +231,9 @@ function parseFlags(args: string[], command: string): ParsedFlags {
     companies,
   });
 
+  // A flag that sets --include or --exclude replaces both config filter lists
+  const filtersFromCli = includeFilters.length > 0 || excludeFilters.length > 0;
+
   // Apply daysBack transformation if provided
   if (daysBack) {
     startDate = daysBack.startDate;
@@ -236,12 +241,13 @@ function parseFlags(args: string[], command: string): ParsedFlags {
   }
 
   return {
-    companies,
+    companies: companies ?? config.companies ?? ALL_COMPANIES,
     startDate,
     endDate,
-    includeFilters,
-    excludeFilters,
+    includeFilters: filtersFromCli ? includeFilters : (config.include ?? []),
+    excludeFilters: filtersFromCli ? excludeFilters : (config.exclude ?? []),
     sources,
+    feeds: config.feeds ?? [],
     noCache,
     search,
     limit,
@@ -257,14 +263,14 @@ function validateFlags(flags: {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
-  companies: Company[];
+  companies?: Company[];
 }): void {
   // Validate --sources community + --companies conflict
   if (
     flags.sources &&
     flags.sources.length === 1 &&
     flags.sources[0] === SourceType.Independent &&
-    flags.companies !== ALL_COMPANIES
+    flags.companies
   ) {
     console.error(ERROR_MESSAGES.sourcesIndependentCompaniesConflict);
     process.exit(1);

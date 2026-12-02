@@ -3,9 +3,10 @@ import { parseCliArgs } from "./cli/parser";
 import { CliCommand } from "./constants/commands";
 import { exportOpml, listArticles, listSources, openArticle, printCompletion } from "./cli/handler";
 import { doctor } from "./cli/doctor";
+import { loadConfig } from "./config";
 
 async function main(): Promise<void> {
-  const args = parseCliArgs(process.argv);
+  const args = parseCliArgs(process.argv, loadConfig());
 
   switch (args.command) {
     case CliCommand.ListArticles:

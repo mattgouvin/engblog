@@ -29,6 +29,17 @@ const cachedArticles = [{ title: "Cached Post", url: "https://cached.example/1",
 let cacheEnabled = false;
 const setCachedArticles = mock(() => Promise.resolve());
 
+mock.module("../../src/providers/rss-provider", () => ({
+  RssProvider: class {
+    constructor(public feedUrl: string) {}
+    fetch() {
+      return Promise.resolve([
+        { title: "Config feed post", url: `${this.feedUrl}/1`, publishedAt: "2026-03-05" },
+      ]);
+    }
+  },
+}));
+
 mock.module("../../src/dao/cache", () => ({
   getCachedArticles: () => Promise.resolve(cacheEnabled ? cachedArticles : null),
   setCachedArticles,
@@ -164,5 +175,28 @@ describe("ProviderArticleRepository noCache", () => {
     expect(articles.some((a) => a.title === "Cached Post")).toBe(false);
     expect(articles.map((a) => a.title)).toContain("Google Tech Post");
     expect(setCachedArticles).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("ProviderArticleRepository config feeds", () => {
+  const feeds = [{ name: "fowler", url: "https://martinfowler.com" }];
+
+  test("config feeds are fetched as independent sources", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, feeds });
+    const feedArticles = articles.filter((a) => a.source === "fowler");
+    expect(feedArticles).toEqual([
+      {
+        title: "Config feed post",
+        url: "https://martinfowler.com/1",
+        publishedAt: "2026-03-05",
+        source: "fowler",
+        sourceType: "independent",
+      },
+    ]);
+  });
+
+  test("sources: ['companies'] skips config feeds", async () => {
+    const articles = await repo.list({ ...BASE_FILTERS, feeds, sources: [SourceType.Companies] });
+    expect(articles.some((a) => a.source === "fowler")).toBe(false);
   });
 });
