@@ -4,6 +4,7 @@ import type { SourceType } from "../constants/sources";
 import type { CliCommand } from "../constants/commands";
 import type { Shell } from "../cli/completions";
 import type { OutputFormat } from "../constants/formats";
+import type { FeedConfig } from "../config";
 
 export type ParsedArgs =
   | { command: CliCommand.ListArticles | CliCommand.ExportOpml | CliCommand.ListSources | CliCommand.Doctor; flags: ParsedFlags }
@@ -17,6 +18,8 @@ export interface ParsedFlags {
   includeFilters: ContentFilterIdentifier[];
   excludeFilters: ContentFilterIdentifier[];
   sources?: SourceType[];
+  /** Extra RSS feeds from the config file, fetched as independent sources */
+  feeds?: FeedConfig[];
   /** Skip cached results and fetch every source fresh */
   noCache?: boolean;
   /** Case-insensitive substring to match against article titles */

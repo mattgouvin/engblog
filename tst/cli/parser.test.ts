@@ -4,6 +4,14 @@ import { parseCliArgs } from "../../src/cli/parser";
 import { ContentFilterIdentifier } from "../../src/constants/filters";
 import { SourceType } from "../../src/constants/sources";
 import { Company } from "../../src/types";
+import { ALL_COMPANIES } from "../../src/providers";
+import type { ParsedArgs } from "../../src/types/cli";
+
+// Narrows the ParsedArgs union to its list-articles form
+const withFlags = (parsed: ParsedArgs) => {
+  if (!("flags" in parsed)) throw new Error("expected flags");
+  return parsed;
+};
 import { CliCommand } from "../../src/constants/commands";
 import { Shell } from "../../src/cli/completions";
 import { OutputFormat } from "../../src/constants/formats";
@@ -363,5 +371,71 @@ describe("--no-cache flag", () => {
     const result = parseList(argv("-c", "google", "--no-cache", "-d", "7"));
     expect(result.flags.noCache).toBe(true);
     expect(result.flags.companies).toEqual([Company.Google]);
+  });
+});
+
+describe("config defaults", () => {
+  let exitSpy: Mock<typeof process.exit>;
+  let errorSpy: Mock<typeof console.error>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation((() => {
+      throw new Error("process.exit called");
+    }) as never);
+    errorSpy = spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    exitSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
+
+  const feeds = [{ name: "fowler", url: "https://martinfowler.com/feed.atom" }];
+  const config = {
+    companies: [Company.Google, Company.Meta],
+    include: [ContentFilterIdentifier.AI],
+    feeds,
+  };
+
+  test("config supplies companies, filters, and feeds when flags are absent", () => {
+    const { flags } = withFlags(parseCliArgs(argv(), config));
+    expect(flags.companies).toEqual([Company.Google, Company.Meta]);
+    expect(flags.includeFilters).toEqual([ContentFilterIdentifier.AI]);
+    expect(flags.excludeFilters).toEqual([]);
+    expect(flags.feeds).toEqual(feeds);
+  });
+
+  test("--companies replaces config companies", () => {
+    const { flags } = withFlags(parseCliArgs(argv("--companies", "google"), config));
+    expect(flags.companies).toEqual([Company.Google]);
+  });
+
+  test("--exclude replaces config include and exclude", () => {
+    const { flags } = withFlags(parseCliArgs(argv("--exclude", "ai"), config));
+    expect(flags.includeFilters).toEqual([]);
+    expect(flags.excludeFilters).toEqual([ContentFilterIdentifier.AI]);
+  });
+
+  test("--sources independent works with config companies", () => {
+    const { flags } = withFlags(parseCliArgs(argv("--sources", "independent"), config));
+    expect(flags.sources).toEqual([SourceType.Independent]);
+  });
+
+  test("no config keeps built-in defaults", () => {
+    const { flags } = withFlags(parseCliArgs(argv()));
+    expect(flags.companies).toEqual(ALL_COMPANIES);
+    expect(flags.feeds).toEqual([]);
+  });
+});
+
+describe("config format", () => {
+  test("config format sets the default output format", () => {
+    const { flags } = withFlags(parseCliArgs(argv(), { format: OutputFormat.Json }));
+    expect(flags.format).toBe(OutputFormat.Json);
+  });
+
+  test("--format replaces the config format", () => {
+    const { flags } = withFlags(parseCliArgs(argv("--format", "csv"), { format: OutputFormat.Json }));
+    expect(flags.format).toBe(OutputFormat.Csv);
   });
 });

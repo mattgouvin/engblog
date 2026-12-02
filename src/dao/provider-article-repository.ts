@@ -5,49 +5,69 @@ import { filterRegistry } from "../filters";
 import type { ContentFilterIdentifier } from "../constants/filters";
 import { SourceType } from "../constants/sources";
 import { getCachedArticles, setCachedArticles } from "./cache";
+import { RssProvider } from "../providers/rss-provider";
+import type { DataProvider } from "../providers";
+import type { FeedConfig } from "../config";
+
+interface FetchTarget {
+  source: string;
+  sourceType: Article["sourceType"];
+  provider: DataProvider;
+}
 
 export class ProviderArticleRepository implements ArticleRepository {
   async list(filters: ArticleListFilters): Promise<Article[]> {
-    const articles = await this.fetchArticles(filters.companies, filters.sources, filters.noCache ?? false);
+    const articles = await this.fetchArticles(filters.companies, filters.sources, filters.feeds ?? [], filters.noCache ?? false);
     const filtered = this.filterArticles(articles, filters);
     const sorted = this.sortArticles(filtered);
     return filters.limit === undefined ? sorted : sorted.slice(0, filters.limit);
   }
 
-  private async fetchArticles(companies: Company[], sources: SourceType[] | undefined, noCache: boolean): Promise<Article[]> {
+  private async fetchArticles(
+    companies: Company[],
+    sources: SourceType[] | undefined,
+    feeds: FeedConfig[],
+    noCache: boolean
+  ): Promise<Article[]> {
     const includeCompanies = !sources || sources.includes(SourceType.Companies);
     const includeIndependent = !sources || sources.includes(SourceType.Independent);
-    const fetchCompanies = includeCompanies ? companies : [];
-    const independentSources = includeIndependent ? ALL_INDEPENDENT_SOURCES : [];
 
-    const companyPromises: Promise<Article[]>[] = fetchCompanies.map(async (company): Promise<Article[]> => {
-      const cached = noCache ? null : await getCachedArticles(company);
-      if (cached) {
-        return cached.map(article => ({ ...article, source: company, sourceType: "company" as const }));
-      }
-      const articles = await providerRegistry[company].fetch();
-      await setCachedArticles(company, articles);
-      return articles.map(article => ({ ...article, source: company, sourceType: "company" as const }));
-    });
+    const targets: FetchTarget[] = [
+      ...(includeCompanies ? companies : []).map((company) => ({
+        source: company,
+        sourceType: "company" as const,
+        provider: providerRegistry[company],
+      })),
+      ...(includeIndependent ? ALL_INDEPENDENT_SOURCES : []).map((source) => ({
+        source,
+        sourceType: "independent" as const,
+        provider: independentRegistry[source],
+      })),
+      ...(includeIndependent ? feeds : []).map((feed) => ({
+        source: feed.name,
+        sourceType: "independent" as const,
+        provider: new RssProvider(feed.url),
+      })),
+    ];
 
-    const independentPromises: Promise<Article[]>[] = independentSources.map(async (source): Promise<Article[]> => {
-      const cached = noCache ? null : await getCachedArticles(source);
-      if (cached) {
-        return cached.map(article => ({ ...article, source, sourceType: "independent" as const }));
-      }
-      const articles = await independentRegistry[source].fetch();
-      await setCachedArticles(source, articles);
-      return articles.map(article => ({ ...article, source, sourceType: "independent" as const }));
-    });
-
-    const allSources = [...fetchCompanies, ...independentSources];
-    const results = await Promise.allSettled([...companyPromises, ...independentPromises]);
+    const results = await Promise.allSettled(
+      targets.map((target) => this.fetchTarget(target, noCache))
+    );
 
     return results.flatMap((result, i) => {
       if (result.status === "fulfilled") return result.value;
-      console.error(`Failed to fetch ${allSources[i]}: ${result.reason}`);
+      console.error(`Failed to fetch ${targets[i]!.source}: ${result.reason}`);
       return [];
     });
+  }
+
+  private async fetchTarget({ source, sourceType, provider }: FetchTarget, noCache: boolean): Promise<Article[]> {
+    let articles = noCache ? null : await getCachedArticles(source);
+    if (!articles) {
+      articles = await provider.fetch();
+      await setCachedArticles(source, articles);
+    }
+    return articles.map((article) => ({ ...article, source, sourceType }));
   }
 
   private isWithinDateRange(
